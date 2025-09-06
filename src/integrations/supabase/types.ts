@@ -14,7 +14,84 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      jobs: {
+        Row: {
+          category: Database["public"]["Enums"]["job_category"]
+          client_id: string
+          created_at: string
+          description: string
+          id: string
+          images: string[] | null
+          location_address: string | null
+          location_lat: number | null
+          location_lng: number | null
+          proposed_price: number | null
+          status: Database["public"]["Enums"]["job_status"] | null
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          category: Database["public"]["Enums"]["job_category"]
+          client_id: string
+          created_at?: string
+          description: string
+          id?: string
+          images?: string[] | null
+          location_address?: string | null
+          location_lat?: number | null
+          location_lng?: number | null
+          proposed_price?: number | null
+          status?: Database["public"]["Enums"]["job_status"] | null
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          category?: Database["public"]["Enums"]["job_category"]
+          client_id?: string
+          created_at?: string
+          description?: string
+          id?: string
+          images?: string[] | null
+          location_address?: string | null
+          location_lat?: number | null
+          location_lng?: number | null
+          proposed_price?: number | null
+          status?: Database["public"]["Enums"]["job_status"] | null
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      profiles: {
+        Row: {
+          avatar_url: string | null
+          created_at: string
+          full_name: string | null
+          id: string
+          is_professional: boolean | null
+          phone: string | null
+          updated_at: string
+        }
+        Insert: {
+          avatar_url?: string | null
+          created_at?: string
+          full_name?: string | null
+          id: string
+          is_professional?: boolean | null
+          phone?: string | null
+          updated_at?: string
+        }
+        Update: {
+          avatar_url?: string | null
+          created_at?: string
+          full_name?: string | null
+          id?: string
+          is_professional?: boolean | null
+          phone?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
@@ -23,7 +100,18 @@ export type Database = {
       [_ in never]: never
     }
     Enums: {
-      [_ in never]: never
+      job_category:
+        | "cleaning"
+        | "plumbing"
+        | "electrical"
+        | "handyman"
+        | "hvac"
+        | "painting"
+        | "assembly"
+        | "yard_work"
+        | "moving"
+        | "other"
+      job_status: "open" | "in_progress" | "completed" | "cancelled"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -150,6 +238,20 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      job_category: [
+        "cleaning",
+        "plumbing",
+        "electrical",
+        "handyman",
+        "hvac",
+        "painting",
+        "assembly",
+        "yard_work",
+        "moving",
+        "other",
+      ],
+      job_status: ["open", "in_progress", "completed", "cancelled"],
+    },
   },
 } as const
