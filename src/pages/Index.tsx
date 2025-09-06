@@ -200,7 +200,7 @@ const Index = () => {
             <Button size="lg" variant="secondary" className="text-lg px-8 py-6 bg-background hover:bg-secondary-hover text-foreground" onClick={() => user ? navigate('/post-job') : navigate('/auth')}>
               Post Your First Job
             </Button>
-            <Button size="lg" variant="outline" onClick={() => navigate('/find-work')} className="text-lg px-8 py-6 border-primary-foreground hover:bg-primary-foreground text-gray-600">
+            <Button size="lg" variant="outline" onClick={() => navigate('/find-work')} className="text-lg px-8 py-6 border-primary-foreground bg-slate-50 text-slate-500">
               Join as Professional
             </Button>
           </div>
