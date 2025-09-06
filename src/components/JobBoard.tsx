@@ -6,11 +6,15 @@ import { Badge } from "@/components/ui/badge";
 import { Search, Filter, MapPin, Grid, List } from "lucide-react";
 import JobCard from "./JobCard";
 
-const JobBoard = () => {
+interface JobBoardProps {
+  jobs?: any[];
+}
+
+const JobBoard = ({ jobs = [] }: JobBoardProps) => {
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
   
-  // Sample job data
-  const jobs = [
+  // Sample job data (fallback)
+  const sampleJobs = [
     {
       id: "1",
       title: "Fix Leaking Kitchen Faucet",
@@ -64,6 +68,7 @@ const JobBoard = () => {
     }
   ];
 
+  const displayJobs = jobs.length > 0 ? jobs : sampleJobs;
   const categories = ["All Categories", "Plumbing", "Electrical", "Cleaning", "Handyman", "HVAC", "Painting"];
 
   return (
@@ -155,7 +160,7 @@ const JobBoard = () => {
       <div className="flex items-center justify-between mb-6">
         <div>
           <p className="text-sm text-muted-foreground">
-            Showing {jobs.length} jobs • Updated 2 minutes ago
+            Showing {displayJobs.length} jobs • Updated 2 minutes ago
           </p>
         </div>
         <Select>
@@ -173,7 +178,7 @@ const JobBoard = () => {
 
       {/* Job Grid */}
       <div className={`grid gap-6 ${viewMode === "grid" ? "grid-cols-1 lg:grid-cols-2 xl:grid-cols-3" : "grid-cols-1"}`}>
-        {jobs.map((job) => (
+        {displayJobs.map((job) => (
           <JobCard key={job.id} job={job} />
         ))}
       </div>

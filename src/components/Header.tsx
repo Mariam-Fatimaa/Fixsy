@@ -1,8 +1,18 @@
 import { Button } from "@/components/ui/button";
 import { Search, Bell, Menu, User, MapPin } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { useNavigate } from "react-router-dom";
+import { useAuthContext } from "@/contexts/AuthContext";
+import { LogOut } from "lucide-react";
 
 const Header = () => {
+  const navigate = useNavigate();
+  const { user, signOut } = useAuthContext();
+
+  const handleSignOut = async () => {
+    await signOut();
+    navigate('/');
+  };
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
       <div className="container flex h-16 items-center justify-between px-4">
@@ -55,15 +65,43 @@ const Header = () => {
             </Badge>
           </Button>
 
-          {/* User Menu */}
-          <Button variant="ghost" size="sm">
-            <User className="h-4 w-4" />
-          </Button>
+          {/* User Menu & Auth */}
+          {user ? (
+            <div className="flex items-center gap-2">
+              <span className="text-sm hidden md:block">
+                Welcome back!
+              </span>
+              <Button variant="ghost" size="sm" onClick={handleSignOut}>
+                <LogOut className="h-4 w-4" />
+              </Button>
+            </div>
+          ) : (
+            <>
+              <Button 
+                variant="ghost" 
+                size="sm"
+                onClick={() => navigate('/auth')}
+              >
+                Sign In
+              </Button>
+              <Button 
+                className="bg-gradient-primary hover:opacity-90 transition-opacity duration-fast shadow-md"
+                onClick={() => navigate('/auth')}
+              >
+                Sign Up
+              </Button>
+            </>
+          )}
 
-          {/* Post Job Button */}
-          <Button className="bg-gradient-primary hover:opacity-90 transition-opacity duration-fast shadow-md">
-            Post a Job
-          </Button>
+          {/* Post Job Button (shown when logged in) */}
+          {user && (
+            <Button 
+              className="bg-gradient-primary hover:opacity-90 transition-opacity duration-fast shadow-md"
+              onClick={() => navigate('/post-job')}
+            >
+              Post a Job
+            </Button>
+          )}
 
           {/* Mobile Menu */}
           <Button variant="ghost" size="sm" className="md:hidden">

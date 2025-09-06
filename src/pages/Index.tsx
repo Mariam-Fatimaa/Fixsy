@@ -15,11 +15,15 @@ import {
   Droplets,
   Wind
 } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import { useAuthContext } from "@/contexts/AuthContext";
 import Header from "@/components/Header";
 import heroImage from "@/assets/hero-services.jpg";
 import JobBoard from "@/components/JobBoard";
 
 const Index = () => {
+  const navigate = useNavigate();
+  const { user, signOut } = useAuthContext();
   const features = [
     {
       icon: Shield,
@@ -78,10 +82,19 @@ const Index = () => {
               </div>
 
               <div className="flex flex-col sm:flex-row gap-4">
-                <Button size="lg" className="bg-gradient-primary hover:opacity-90 transition-opacity duration-normal shadow-glow text-lg px-8 py-6">
+                <Button 
+                  size="lg" 
+                  className="bg-gradient-primary hover:opacity-90 transition-opacity duration-normal shadow-glow text-lg px-8 py-6"
+                  onClick={() => user ? navigate('/post-job') : navigate('/auth')}
+                >
                   Post a Job
                 </Button>
-                <Button variant="outline" size="lg" className="text-lg px-8 py-6 hover:bg-secondary-hover transition-colors duration-normal">
+                <Button 
+                  variant="outline" 
+                  size="lg" 
+                  className="text-lg px-8 py-6 hover:bg-secondary-hover transition-colors duration-normal"
+                  onClick={() => navigate('/find-work')}
+                >
                   Find Work
                 </Button>
               </div>
@@ -198,10 +211,20 @@ const Index = () => {
             Join thousands of homeowners and professionals already using Fixsy to get work done.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Button size="lg" variant="secondary" className="text-lg px-8 py-6 bg-background hover:bg-secondary-hover text-foreground">
+            <Button 
+              size="lg" 
+              variant="secondary" 
+              className="text-lg px-8 py-6 bg-background hover:bg-secondary-hover text-foreground"
+              onClick={() => user ? navigate('/post-job') : navigate('/auth')}
+            >
               Post Your First Job
             </Button>
-            <Button size="lg" variant="outline" className="text-lg px-8 py-6 border-primary-foreground text-primary-foreground hover:bg-primary-foreground hover:text-primary">
+            <Button 
+              size="lg" 
+              variant="outline" 
+              className="text-lg px-8 py-6 border-primary-foreground text-primary-foreground hover:bg-primary-foreground hover:text-primary"
+              onClick={() => navigate('/find-work')}
+            >
               Join as Professional
             </Button>
           </div>
