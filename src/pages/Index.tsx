@@ -1,65 +1,70 @@
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
-import { 
-  Search, 
-  MapPin, 
-  Star, 
-  Shield, 
-  Clock, 
-  CheckCircle2,
-  Wrench,
-  Home,
-  Zap,
-  Paintbrush,
-  Droplets,
-  Wind
-} from "lucide-react";
+import { Search, MapPin, Star, Shield, Clock, CheckCircle2, Wrench, Home, Zap, Paintbrush, Droplets, Wind } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useAuthContext } from "@/contexts/AuthContext";
 import Header from "@/components/Header";
 import heroImage from "@/assets/hero-services.jpg";
 import JobBoard from "@/components/JobBoard";
-
 const Index = () => {
   const navigate = useNavigate();
-  const { user, signOut } = useAuthContext();
-  const features = [
-    {
-      icon: Shield,
-      title: "Trusted Professionals",
-      description: "All professionals are verified with background checks and reviews"
-    },
-    {
-      icon: Clock,
-      title: "Quick Response",
-      description: "Get bids within hours and have your job completed fast"
-    },
-    {
-      icon: CheckCircle2,
-      title: "Quality Guaranteed",
-      description: "100% satisfaction guarantee on all completed work"
-    }
-  ];
-
-  const categories = [
-    { icon: Wrench, name: "Handyman", jobs: 245 },
-    { icon: Droplets, name: "Plumbing", jobs: 189 },
-    { icon: Zap, name: "Electrical", jobs: 156 },
-    { icon: Home, name: "Cleaning", jobs: 312 },
-    { icon: Paintbrush, name: "Painting", jobs: 98 },
-    { icon: Wind, name: "HVAC", jobs: 87 }
-  ];
-
-  const stats = [
-    { value: "50K+", label: "Jobs Completed" },
-    { value: "15K+", label: "Active Professionals" },
-    { value: "4.9", label: "Average Rating" },
-    { value: "24/7", label: "Support Available" }
-  ];
-
-  return (
-    <div className="min-h-screen bg-background">
+  const {
+    user,
+    signOut
+  } = useAuthContext();
+  const features = [{
+    icon: Shield,
+    title: "Trusted Professionals",
+    description: "All professionals are verified with background checks and reviews"
+  }, {
+    icon: Clock,
+    title: "Quick Response",
+    description: "Get bids within hours and have your job completed fast"
+  }, {
+    icon: CheckCircle2,
+    title: "Quality Guaranteed",
+    description: "100% satisfaction guarantee on all completed work"
+  }];
+  const categories = [{
+    icon: Wrench,
+    name: "Handyman",
+    jobs: 245
+  }, {
+    icon: Droplets,
+    name: "Plumbing",
+    jobs: 189
+  }, {
+    icon: Zap,
+    name: "Electrical",
+    jobs: 156
+  }, {
+    icon: Home,
+    name: "Cleaning",
+    jobs: 312
+  }, {
+    icon: Paintbrush,
+    name: "Painting",
+    jobs: 98
+  }, {
+    icon: Wind,
+    name: "HVAC",
+    jobs: 87
+  }];
+  const stats = [{
+    value: "50K+",
+    label: "Jobs Completed"
+  }, {
+    value: "15K+",
+    label: "Active Professionals"
+  }, {
+    value: "4.9",
+    label: "Average Rating"
+  }, {
+    value: "24/7",
+    label: "Support Available"
+  }];
+  return <div className="min-h-screen bg-background">
       <Header />
       
       {/* Hero Section */}
@@ -82,43 +87,28 @@ const Index = () => {
               </div>
 
               <div className="flex flex-col sm:flex-row gap-4">
-                <Button 
-                  size="lg" 
-                  className="bg-gradient-primary hover:opacity-90 transition-opacity duration-normal shadow-glow text-lg px-8 py-6"
-                  onClick={() => user ? navigate('/post-job') : navigate('/auth')}
-                >
+                <Button size="lg" className="bg-gradient-primary hover:opacity-90 transition-opacity duration-normal shadow-glow text-lg px-8 py-6" onClick={() => user ? navigate('/post-job') : navigate('/auth')}>
                   Post a Job
                 </Button>
-                <Button 
-                  variant="outline" 
-                  size="lg" 
-                  className="text-lg px-8 py-6 hover:bg-secondary-hover transition-colors duration-normal"
-                  onClick={() => navigate('/find-work')}
-                >
+                <Button variant="outline" size="lg" className="text-lg px-8 py-6 hover:bg-secondary-hover transition-colors duration-normal" onClick={() => navigate('/find-work')}>
                   Find Work
                 </Button>
               </div>
 
               <div className="flex items-center gap-8 pt-4">
-                {stats.map((stat, index) => (
-                  <div key={index} className="text-center">
+                {stats.map((stat, index) => <div key={index} className="text-center">
                     <div className="text-2xl lg:text-3xl font-bold text-primary">
                       {stat.value}
                     </div>
                     <div className="text-sm text-muted-foreground">
                       {stat.label}
                     </div>
-                  </div>
-                ))}
+                  </div>)}
               </div>
             </div>
 
             <div className="relative">
-              <img 
-                src={heroImage} 
-                alt="Professional services" 
-                className="rounded-2xl shadow-xl w-full"
-              />
+              <img src={heroImage} alt="Professional services" className="rounded-2xl shadow-xl w-full" />
               <div className="absolute -bottom-6 -left-6 bg-card p-4 rounded-xl shadow-lg border">
                 <div className="flex items-center gap-3">
                   <div className="w-12 h-12 bg-gradient-primary rounded-lg flex items-center justify-center">
@@ -145,9 +135,8 @@ const Index = () => {
 
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-6">
             {categories.map((category, index) => {
-              const Icon = category.icon;
-              return (
-                <Card key={index} className="p-6 text-center hover:shadow-lg transition-all duration-normal cursor-pointer group bg-gradient-card border-0">
+            const Icon = category.icon;
+            return <Card key={index} className="p-6 text-center hover:shadow-lg transition-all duration-normal cursor-pointer group bg-gradient-card border-0">
                   <div className="w-16 h-16 mx-auto mb-4 bg-gradient-primary rounded-2xl flex items-center justify-center group-hover:scale-110 transition-transform duration-normal">
                     <Icon className="w-8 h-8 text-primary-foreground" />
                   </div>
@@ -157,9 +146,8 @@ const Index = () => {
                   <p className="text-sm text-muted-foreground">
                     {category.jobs} jobs
                   </p>
-                </Card>
-              );
-            })}
+                </Card>;
+          })}
           </div>
         </div>
       </section>
@@ -174,17 +162,15 @@ const Index = () => {
 
           <div className="grid md:grid-cols-3 gap-8">
             {features.map((feature, index) => {
-              const Icon = feature.icon;
-              return (
-                <div key={index} className="text-center space-y-4">
+            const Icon = feature.icon;
+            return <div key={index} className="text-center space-y-4">
                   <div className="w-20 h-20 mx-auto bg-gradient-primary rounded-2xl flex items-center justify-center">
                     <Icon className="w-10 h-10 text-primary-foreground" />
                   </div>
                   <h3 className="text-xl font-semibold">{feature.title}</h3>
                   <p className="text-muted-foreground leading-relaxed">{feature.description}</p>
-                </div>
-              );
-            })}
+                </div>;
+          })}
           </div>
         </div>
       </section>
@@ -211,20 +197,10 @@ const Index = () => {
             Join thousands of homeowners and professionals already using Fixsy to get work done.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Button 
-              size="lg" 
-              variant="secondary" 
-              className="text-lg px-8 py-6 bg-background hover:bg-secondary-hover text-foreground"
-              onClick={() => user ? navigate('/post-job') : navigate('/auth')}
-            >
+            <Button size="lg" variant="secondary" className="text-lg px-8 py-6 bg-background hover:bg-secondary-hover text-foreground" onClick={() => user ? navigate('/post-job') : navigate('/auth')}>
               Post Your First Job
             </Button>
-            <Button 
-              size="lg" 
-              variant="outline" 
-              className="text-lg px-8 py-6 border-primary-foreground text-primary-foreground hover:bg-primary-foreground hover:text-primary"
-              onClick={() => navigate('/find-work')}
-            >
+            <Button size="lg" variant="outline" onClick={() => navigate('/find-work')} className="text-lg px-8 py-6 border-primary-foreground hover:bg-primary-foreground text-gray-600">
               Join as Professional
             </Button>
           </div>
@@ -276,8 +252,6 @@ const Index = () => {
           </div>
         </div>
       </footer>
-    </div>
-  );
+    </div>;
 };
-
 export default Index;
