@@ -38,23 +38,33 @@ const Header = () => {
 
         {/* Navigation */}
         <nav className="hidden lg:flex items-center gap-6">
-          <a href="#" className="text-sm font-medium hover:text-primary transition-colors duration-fast">
+          <button
+            onClick={() => navigate("/find-work")}
+            className="text-sm font-medium hover:text-primary transition-colors duration-fast"
+          >
             Browse Jobs
-          </a>
-          <a href="#" className="text-sm font-medium hover:text-primary transition-colors duration-fast">
+          </button>
+          <button
+            onClick={() => navigate("/for-professionals")}
+            className="text-sm font-medium hover:text-primary transition-colors duration-fast"
+          >
             For Professionals
-          </a>
-          <a href="#" className="text-sm font-medium hover:text-primary transition-colors duration-fast">
-            How it Works
-          </a>
+          </button>
+          <button
+            onClick={() => navigate("/my-jobs")}
+            className="text-sm font-medium hover:text-primary transition-colors duration-fast"
+          >
+            My Jobs
+          </button>
         </nav>
+
 
         {/* Actions */}
         <div className="flex items-center gap-3">
           {/* Location */}
           <div className="hidden sm:flex items-center gap-1 text-sm text-muted-foreground">
             <MapPin className="h-4 w-4" />
-            <span>New York</span>
+            <span>Pakistan</span>
           </div>
 
           {/* Notifications */}
@@ -68,23 +78,23 @@ const Header = () => {
           {/* User Menu & Auth */}
           {user ? (
             <div className="flex items-center gap-2">
-              <span className="text-sm hidden md:block">
+              {/* <span className="text-sm hidden md:block">
                 Welcome back!
-              </span>
+              </span> */}
               <Button variant="ghost" size="sm" onClick={handleSignOut}>
                 <LogOut className="h-4 w-4" />
               </Button>
             </div>
           ) : (
             <>
-              <Button 
-                variant="ghost" 
+              <Button
+                variant="ghost"
                 size="sm"
                 onClick={() => navigate('/auth')}
               >
                 Sign In
               </Button>
-              <Button 
+              <Button
                 className="bg-gradient-primary hover:opacity-90 transition-opacity duration-fast shadow-md"
                 onClick={() => navigate('/auth')}
               >
@@ -95,7 +105,7 @@ const Header = () => {
 
           {/* Post Job Button (shown when logged in) */}
           {user && (
-            <Button 
+            <Button
               className="bg-gradient-primary hover:opacity-90 transition-opacity duration-fast shadow-md"
               onClick={() => navigate('/post-job')}
             >

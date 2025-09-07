@@ -7,6 +7,8 @@ import { AuthProvider } from "./contexts/AuthContext";
 import Index from "./pages/Index";
 import Auth from "./pages/Auth";
 import PostJob from "./pages/PostJob";
+import MyJobs from "./pages/MyJobs";
+import EditJob from "./pages/EditJob";
 import FindWork from "./pages/FindWork";
 import NotFound from "./pages/NotFound";
 
@@ -24,6 +26,7 @@ const App = () => (
             <Route path="/auth" element={<Auth />} />
             <Route path="/post-job" element={<PostJob />} />
             <Route path="/find-work" element={<FindWork />} />
+            <Route path="/my-jobs" element={<MyJobs />} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>

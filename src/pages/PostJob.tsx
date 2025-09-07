@@ -7,9 +7,12 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
+import type { TablesInsert } from "@/integrations/supabase/types";
 import { useNavigate } from "react-router-dom";
 import { Camera, Upload, MapPin, X, Loader2 } from "lucide-react";
 import { useAuthContext } from "@/contexts/AuthContext";
+import { ChevronRight } from "lucide-react";
+import { Link } from "react-router-dom";
 
 const categories = [
   { value: 'cleaning', label: 'Cleaning' },
@@ -40,7 +43,7 @@ const PostJob = () => {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  
+
   const [isLoading, setIsLoading] = useState(false);
   const [isUsingCamera, setIsUsingCamera] = useState(false);
   const [stream, setStream] = useState<MediaStream | null>(null);
@@ -53,24 +56,18 @@ const PostJob = () => {
     images: []
   });
 
-  // Check authentication
-  if (!user) {
-    navigate("/auth");
-    return null;
-  }
-
   const handleInputChange = (field: keyof JobFormData, value: string) => {
     setFormData(prev => ({ ...prev, [field]: value }));
   };
 
   const startCamera = async () => {
     try {
-      const mediaStream = await navigator.mediaDevices.getUserMedia({ 
-        video: { facingMode: 'environment' } 
+      const mediaStream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: 'environment' }
       });
       setStream(mediaStream);
       setIsUsingCamera(true);
-      
+
       if (videoRef.current) {
         videoRef.current.srcObject = mediaStream;
       }
@@ -83,25 +80,25 @@ const PostJob = () => {
     }
   };
 
-  const stopCamera = () => {
+  const stopCamera = useCallback(() => {
     if (stream) {
       stream.getTracks().forEach(track => track.stop());
       setStream(null);
     }
     setIsUsingCamera(false);
-  };
+  }, [stream]);
 
   const capturePhoto = useCallback(() => {
     if (videoRef.current && canvasRef.current) {
       const canvas = canvasRef.current;
       const video = videoRef.current;
       const context = canvas.getContext('2d');
-      
+
       if (context) {
         canvas.width = video.videoWidth;
         canvas.height = video.videoHeight;
         context.drawImage(video, 0, 0);
-        
+
         canvas.toBlob((blob) => {
           if (blob) {
             const file = new File([blob], `photo-${Date.now()}.jpg`, { type: 'image/jpeg' });
@@ -114,12 +111,12 @@ const PostJob = () => {
       }
     }
     stopCamera();
-  }, []);
+  }, [stopCamera]);
 
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(e.target.files || []);
     const imageFiles = files.filter(file => file.type.startsWith('image/'));
-    
+
     setFormData(prev => ({
       ...prev,
       images: [...prev.images, ...imageFiles]
@@ -135,37 +132,37 @@ const PostJob = () => {
 
   const uploadImages = async (jobId: string): Promise<string[]> => {
     const uploadedUrls: string[] = [];
-    
+
     for (let i = 0; i < formData.images.length; i++) {
       const file = formData.images[i];
       const fileExt = file.name.split('.').pop();
       const fileName = `${user.id}/${jobId}/${Date.now()}-${i}.${fileExt}`;
-      
+
       const { data, error } = await supabase.storage
         .from('job-images')
         .upload(fileName, file);
-      
+
       if (error) {
         throw error;
       }
-      
+
       const { data: { publicUrl } } = supabase.storage
         .from('job-images')
         .getPublicUrl(fileName);
-      
+
       uploadedUrls.push(publicUrl);
     }
-    
+
     return uploadedUrls;
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     if (!formData.title || !formData.description || !formData.category) {
       toast({
-        title: "Missing Information",
-        description: "Please fill in all required fields.",
+        title: "Missing Fields",
+        description: "Please fill out all required fields.",
         variant: "destructive",
       });
       return;
@@ -175,33 +172,37 @@ const PostJob = () => {
 
     try {
       // First create the job record
-      const { data: job, error: jobError } = await supabase
-        .from('jobs')
-        .insert({
-          client_id: user.id,
-          title: formData.title,
-          description: formData.description,
-          category: formData.category as any,
-          proposed_price: formData.proposedPrice ? parseFloat(formData.proposedPrice) : null,
-          location_address: formData.locationAddress || null,
-          images: [] // We'll update this after uploading images
-        })
-        .select()
-        .single();
+      const jobData: TablesInsert<'jobs'> = {
+        client_id: user.id,
+        title: formData.title,
+        description: formData.description,
+        category: formData.category as TablesInsert<'jobs'>['category'], // 🔥 fixed here
+        proposed_price: formData.proposedPrice
+          ? parseFloat(formData.proposedPrice)
+          : null,
+        location_address: formData.locationAddress || null,
+        images: [], // We'll update this after uploading images
+      };
 
-      if (jobError) throw jobError;
+      const { data, error } = await supabase
+        .from("jobs")
+        .insert([jobData]) // 🔥 use the typed object
+        .select();
+
+      if (error) throw error;
+
+      const job = data?.[0];
 
       // Upload images if any
       let imageUrls: string[] = [];
-      if (formData.images.length > 0) {
+      if (formData.images.length > 0 && job) {
         imageUrls = await uploadImages(job.id);
-        
-        // Update the job with image URLs
+
         const { error: updateError } = await supabase
-          .from('jobs')
+          .from("jobs")
           .update({ images: imageUrls })
-          .eq('id', job.id);
-        
+          .eq("id", job.id);
+
         if (updateError) throw updateError;
       }
 
@@ -210,11 +211,13 @@ const PostJob = () => {
         description: "Your job has been posted and is now visible to professionals.",
       });
 
-      navigate("/find-work");
-    } catch (error: any) {
+      navigate("/my-job");
+    } catch (error: unknown) {
+      const errorMessage =
+        error instanceof Error ? error.message : "An unexpected error occurred.";
       toast({
         title: "Error Posting Job",
-        description: error.message || "An unexpected error occurred.",
+        description: errorMessage,
         variant: "destructive",
       });
     } finally {
@@ -222,9 +225,24 @@ const PostJob = () => {
     }
   };
 
+  // Check authentication
+  if (!user) {
+    navigate("/auth");
+    return null;
+  }
+
   return (
     <div className="min-h-screen bg-background py-8 px-4">
       <div className="container mx-auto max-w-2xl">
+
+        <div className="mb-6 text-sm text-muted-foreground flex items-center gap-1">
+          <Link to="/" className="hover:underline">Home</Link>
+          <ChevronRight className="h-4 w-4" />
+          <Link to="/my-jobs" className="hover:underline">My Jobs</Link>
+          <ChevronRight className="h-4 w-4" />
+          <span>Edit Job</span>
+        </div>
+
         <Card>
           <CardHeader>
             <CardTitle className="text-2xl">Post a New Job</CardTitle>
@@ -308,7 +326,7 @@ const PostJob = () => {
               {/* Image Upload */}
               <div className="space-y-4">
                 <Label>Photos (Optional)</Label>
-                
+
                 {/* Camera and File Upload Buttons */}
                 <div className="flex gap-2">
                   <Button
@@ -320,7 +338,7 @@ const PostJob = () => {
                     <Camera className="mr-2 h-4 w-4" />
                     Take Photo
                   </Button>
-                  
+
                   <Button
                     type="button"
                     variant="outline"
@@ -329,7 +347,7 @@ const PostJob = () => {
                     <Upload className="mr-2 h-4 w-4" />
                     Upload Images
                   </Button>
-                  
+
                   <input
                     ref={fileInputRef}
                     type="file"
