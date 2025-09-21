@@ -35,7 +35,7 @@ const Index = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-background overflow-x-hidden" key={user?.id || 'guest'}>
       <Header />
 
       {/* Hero Section */}
@@ -53,11 +53,10 @@ const Index = () => {
                 From plumbing to painting, find trusted professionals in your area. Post your job, get competitive bids, and hire with confidence.
               </p>
 
-              {/* Responsive Buttons */}
               <div className="flex flex-col sm:flex-row gap-4 mt-4">
                 <Button
                   size="lg"
-                  className="w-full sm:w-auto bg-gradient-primary hover:opacity-90 transition-opacity duration-300 shadow-glow text-lg px-6 sm:px-8 py-4 sm:py-6"
+                  className="bg-gradient-primary hover:opacity-90 transition-opacity duration-300 shadow-glow text-lg px-6 sm:px-8 py-4 sm:py-6"
                   onClick={() => (user ? navigate("/post-job") : navigate("/auth"))}
                 >
                   Post a Job
@@ -65,31 +64,33 @@ const Index = () => {
                 <Button
                   variant="outline"
                   size="lg"
-                  className="w-full sm:w-auto text-lg px-6 sm:px-8 py-4 sm:py-6 hover:bg-secondary-hover transition-colors duration-300"
+                  className="text-lg px-6 sm:px-8 py-4 sm:py-6 hover:bg-secondary-hover transition-colors duration-300"
                   onClick={() => navigate("/find-work")}
                 >
                   Find Work
                 </Button>
               </div>
-              {/* Responsive Stats */}
-              <div className="mt-6 grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-center justify-items-center">
+
+              {/* Stats Section: 1 row on desktop, 2x2 on mobile */}
+              <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-6 justify-items-center">
                 {stats.map((stat, index) => (
-                  <div key={index} className="flex flex-col items-center">
-                    <div className="text-2xl sm:text-3xl lg:text-4xl font-bold text-primary">{stat.value}</div>
-                    <div className="text-sm sm:text-base text-muted-foreground mt-1">{stat.label}</div>
+                  <div key={index} className="text-center">
+                    {/* Value: responsive font size */}
+                    <div className="text-lg sm:text-xl md:text-2xl lg:text-3xl font-bold text-primary">
+                      {stat.value}
+                    </div>
+                    {/* Label: responsive font size */}
+                    <div className="text-xs sm:text-sm md:text-base lg:text-sm text-muted-foreground">
+                      {stat.label}
+                    </div>
                   </div>
                 ))}
               </div>
 
             </div>
 
-            {/* Hero Image */}
             <div className="relative w-full flex justify-center lg:justify-end mt-8 lg:mt-0">
-              <img
-                src={heroImage}
-                alt="Professional services"
-                className="rounded-2xl shadow-xl w-full max-w-md lg:max-w-full object-cover"
-              />
+              <img src={heroImage} alt="Professional services" className="rounded-2xl shadow-xl w-full max-w-md lg:max-w-full object-cover" />
               <div className="absolute -bottom-6 -left-6 bg-card p-4 rounded-xl shadow-lg border w-64 sm:w-72">
                 <div className="flex items-center gap-3">
                   <div className="w-12 h-12 bg-gradient-primary rounded-lg flex items-center justify-center">
@@ -178,10 +179,10 @@ const Index = () => {
             Join thousands of homeowners and professionals already using Fixsy to get work done.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Button size="lg" variant="secondary" className="w-full sm:w-auto text-lg px-6 sm:px-8 py-4 sm:py-6" onClick={() => (user ? navigate("/post-job") : navigate("/auth"))}>
+            <Button size="lg" variant="secondary" className="text-lg px-6 sm:px-8 py-4 sm:py-6" onClick={() => (user ? navigate("/post-job") : navigate("/auth"))}>
               Post Your First Job
             </Button>
-            <Button size="lg" variant="outline" className="w-full sm:w-auto text-lg px-6 sm:px-8 py-4 sm:py-6" onClick={() => navigate("/find-work")}>
+            <Button size="lg" variant="outline" className="text-lg px-6 sm:px-8 py-4 sm:py-6" onClick={() => navigate("/find-work")}>
               Join as Professional
             </Button>
           </div>
