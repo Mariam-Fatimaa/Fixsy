@@ -71,9 +71,8 @@ const Index = () => {
                   Find Work
                 </Button>
               </div>
-
               {/* Responsive Stats */}
-              <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 text-center">
+              <div className="mt-6 grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-center justify-items-center">
                 {stats.map((stat, index) => (
                   <div key={index} className="flex flex-col items-center">
                     <div className="text-2xl sm:text-3xl lg:text-4xl font-bold text-primary">{stat.value}</div>
@@ -81,6 +80,7 @@ const Index = () => {
                   </div>
                 ))}
               </div>
+
             </div>
 
             {/* Hero Image */}
