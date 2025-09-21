@@ -1,132 +1,56 @@
-import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { MapPin, Clock, DollarSign, User, Star } from "lucide-react";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import React from "react";
+import { Job } from "./Types/JobTypes";
+import { Users, Calendar } from "lucide-react";
 
 interface JobCardProps {
-  job: {
-    id: string;
-    title: string;
-    description: string;
-    category: string;
-    location: string;
-    budget: {
-      min: number;
-      max: number;
-    };
-    postedTime: string;
-    urgency: "low" | "medium" | "high";
-    client: {
-      name: string;
-      avatar?: string;
-      rating: number;
-      jobsPosted: number;
-    };
-    bidsCount: number;
-    images?: string[];
-  };
+  job: Job;
+  onClick?: (job: Job) => void;
 }
 
-const JobCard = ({ job }: JobCardProps) => {
-  const getUrgencyColor = (urgency: string) => {
-    switch (urgency) {
-      case "high":
-        return "bg-destructive text-destructive-foreground";
-      case "medium":
-        return "bg-warning text-warning-foreground";
-      default:
-        return "bg-accent text-accent-foreground";
-    }
-  };
+const JobCard = ({ job, onClick }: JobCardProps) => {
+  const handleClick = () => onClick?.(job);
 
   return (
-    <Card className="group hover:shadow-lg transition-all duration-normal cursor-pointer bg-gradient-card border-0">
-      <CardHeader className="pb-3">
-        <div className="flex items-start justify-between">
-          <div className="space-y-2">
-            <div className="flex items-center gap-2">
-              <Badge variant="secondary" className="text-xs">
-                {job.category}
-              </Badge>
-              <Badge className={`text-xs ${getUrgencyColor(job.urgency)}`}>
-                {job.urgency} priority
-              </Badge>
-            </div>
-            <h3 className="font-semibold text-lg group-hover:text-primary transition-colors duration-fast">
-              {job.title}
-            </h3>
-          </div>
-          <div className="text-right">
-            <div className="flex items-center gap-1 text-sm font-medium">
-              <DollarSign className="h-4 w-4 text-accent" />
-              <span>${job.budget.min} - ${job.budget.max}</span>
-            </div>
-          </div>
-        </div>
-      </CardHeader>
-
-      <CardContent className="py-0">
-        <p className="text-muted-foreground text-sm mb-4 line-clamp-2">
-          {job.description}
-        </p>
-
-        {job.images && job.images.length > 0 && (
-          <div className="flex gap-2 mb-4">
-            {job.images.slice(0, 3).map((image, index) => (
-              <div key={index} className="w-16 h-16 rounded-lg bg-muted overflow-hidden">
-                <img src={image} alt="" className="w-full h-full object-cover" />
-              </div>
-            ))}
-            {job.images.length > 3 && (
-              <div className="w-16 h-16 rounded-lg bg-muted flex items-center justify-center text-xs text-muted-foreground">
-                +{job.images.length - 3}
-              </div>
-            )}
+    <div
+      className="bg-white rounded-2xl shadow-md p-5 cursor-pointer hover:shadow-xl transition duration-200"
+      onClick={handleClick}
+    >
+      {/* Client Info */}
+      <div className="flex items-center mb-4">
+        {job.profiles?.avatar_url ? (
+          <img
+            src={job.profiles.avatar_url}
+            alt={job.profiles.full_name || "Client"}
+            className="w-12 h-12 rounded-full object-cover mr-3"
+          />
+        ) : (
+          <div className="w-12 h-12 rounded-full bg-blue-500 text-white flex items-center justify-center font-semibold mr-3">
+            {job.profiles?.full_name?.charAt(0).toUpperCase() || "?"}
           </div>
         )}
-
-        <div className="flex items-center justify-between text-sm text-muted-foreground">
-          <div className="flex items-center gap-4">
-            <div className="flex items-center gap-1">
-              <MapPin className="h-4 w-4" />
-              <span>{job.location}</span>
-            </div>
-            <div className="flex items-center gap-1">
-              <Clock className="h-4 w-4" />
-              <span>{job.postedTime}</span>
-            </div>
-          </div>
-          <div className="flex items-center gap-1">
-            <User className="h-4 w-4" />
-            <span>{job.bidsCount} bids</span>
+        <div>
+          <h3 className="font-semibold text-gray-900">{job.profiles?.full_name || "Unknown Client"}</h3>
+          <div className="flex items-center gap-1 text-xs text-gray-400">
+            <Calendar className="w-3 h-3" />
+            <span>{new Date(job.created_at).toLocaleDateString()}</span>
           </div>
         </div>
-      </CardContent>
+      </div>
 
-      <CardFooter className="pt-4">
-        <div className="flex items-center justify-between w-full">
-          <div className="flex items-center gap-3">
-            <Avatar className="h-8 w-8">
-              <AvatarImage src={job.client.avatar} />
-              <AvatarFallback>{job.client.name.charAt(0)}</AvatarFallback>
-            </Avatar>
-            <div>
-              <p className="text-sm font-medium">{job.client.name}</p>
-              <div className="flex items-center gap-1 text-xs text-muted-foreground">
-                <Star className="h-3 w-3 fill-current text-accent" />
-                <span>{job.client.rating.toFixed(1)}</span>
-                <span>•</span>
-                <span>{job.client.jobsPosted} jobs posted</span>
-              </div>
-            </div>
-          </div>
-          <Button size="sm" className="bg-gradient-primary hover:opacity-90 transition-opacity duration-fast">
-            Place Bid
-          </Button>
-        </div>
-      </CardFooter>
-    </Card>
+      {/* Job Title */}
+      <h2 className="text-lg font-bold text-gray-900 mb-2">{job.title}</h2>
+
+      {/* Job Description */}
+      <p className="text-gray-600 text-sm line-clamp-3 mb-3">{job.description}</p>
+
+      {/* Job Info */}
+      <div className="flex justify-between items-center text-sm text-gray-700">
+        <span className="bg-blue-100 text-blue-800 px-3 py-1 rounded-full font-medium">
+          {job.category}
+        </span>
+        <span className="font-semibold text-gray-900">${job.proposed_price || "N/A"}</span>
+      </div>
+    </div>
   );
 };
 

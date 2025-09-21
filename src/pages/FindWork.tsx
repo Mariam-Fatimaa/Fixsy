@@ -2,22 +2,8 @@ import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import JobBoard from "@/components/JobBoard";
+import { Job } from "@/components/Types/JobTypes";
 import { Loader2 } from "lucide-react";
-
-interface Job {
-  id: string;
-  title: string;
-  description: string;
-  category: string;
-  proposed_price: number | null;
-  location_address: string | null;
-  created_at: string;
-  images: string[] | null;
-  client_id: string;
-  profiles?: {
-    full_name: string | null;
-  } | null;
-}
 
 const FindWork = () => {
   const [jobs, setJobs] = useState<Job[]>([]);
@@ -28,21 +14,48 @@ const FindWork = () => {
     const fetchJobs = async () => {
       try {
         const { data, error } = await supabase
-          .from('jobs')
+          .from("jobs")
           .select(`
-            *,
-            profiles (
-              full_name
+            id,
+            title,
+            description,
+            category,
+            proposed_price,
+            location_address,
+            created_at,
+            images,
+            client_id,
+            profiles:profiles!jobs_client_profile_fkey (
+              full_name,
+              avatar_url
             )
           `)
-          .eq('status', 'open')
-          .order('created_at', { ascending: false });
+          .eq("status", "open")
+          .order("created_at", { ascending: false });
 
-        if (error) {
-          throw error;
-        }
+        if (error) throw error;
 
-        setJobs((data as any) || []);
+        const jobsMapped: Job[] = Array.isArray(data)
+          ? data.map((job: any) => ({
+              id: job.id,
+              title: job.title,
+              description: job.description,
+              category: job.category,
+              proposed_price: job.proposed_price,
+              location_address: job.location_address,
+              created_at: job.created_at,
+              images: job.images ?? [],
+              client_id: job.client_id,
+              profiles: job.profiles
+                ? {
+                    full_name: job.profiles.full_name ?? null,
+                    avatar_url: job.profiles.avatar_url ?? null,
+                  }
+                : null,
+            }))
+          : [];
+
+        setJobs(jobsMapped);
       } catch (error: any) {
         toast({
           title: "Error Loading Jobs",
@@ -59,15 +72,24 @@ const FindWork = () => {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin" />
-        <span className="ml-2">Loading jobs...</span>
+      <div className="min-h-screen flex items-center justify-center bg-gray-50">
+        <Loader2 className="h-10 w-10 animate-spin text-blue-600" />
+        <span className="ml-3 text-lg text-gray-700">Loading jobs...</span>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-gray-50 px-6 py-10">
+      {/* Header */}
+      <div className="text-center mb-12">
+        <h1 className="text-4xl font-extrabold text-gray-900">Browse Jobs</h1>
+        <p className="text-gray-500 mt-2 text-lg">
+          Discover your next opportunity and place competitive bids
+        </p>
+      </div>
+
+      {/* Job Board */}
       <JobBoard jobs={jobs} />
     </div>
   );

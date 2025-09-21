@@ -1,194 +1,202 @@
-import { useState } from "react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Badge } from "@/components/ui/badge";
-import { Search, Filter, MapPin, Grid, List } from "lucide-react";
-import JobCard from "./JobCard";
+import { useState, useEffect } from "react";
+import JobCard from "@/components/JobCard";
+import JobDetailsPage from "@/components/JobDetailsPage";
+import { Job } from "@/components/Types/JobTypes";
+import { Search, MapPin, Grid, List, ChevronDown } from "lucide-react";
 
 interface JobBoardProps {
-  jobs?: any[];
+  jobs?: Job[];
 }
 
-const JobBoard = ({ jobs = [] }: JobBoardProps) => {
-  const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
-  
-  // Sample job data (fallback)
-  const sampleJobs = [
-    {
-      id: "1",
-      title: "Fix Leaking Kitchen Faucet",
-      description: "My kitchen faucet has been leaking for a week now. Need someone to come and fix it ASAP. The leak is getting worse and I'm worried about water damage.",
-      category: "Plumbing",
-      location: "Manhattan, NY",
-      budget: { min: 75, max: 150 },
-      postedTime: "2 hours ago",
-      urgency: "high" as const,
-      client: {
-        name: "Sarah Chen",
-        rating: 4.8,
-        jobsPosted: 12
-      },
-      bidsCount: 7,
-      images: []
-    },
-    {
-      id: "2", 
-      title: "Deep Clean 3BR Apartment",
-      description: "Looking for a professional cleaning service for my 3-bedroom apartment. Move-out cleaning required, including kitchen appliances, bathrooms, and all surfaces.",
-      category: "Cleaning",
-      location: "Brooklyn, NY", 
-      budget: { min: 200, max: 400 },
-      postedTime: "5 hours ago",
-      urgency: "medium" as const,
-      client: {
-        name: "Mike Rodriguez",
-        rating: 4.9,
-        jobsPosted: 8
-      },
-      bidsCount: 12,
-      images: []
-    },
-    {
-      id: "3",
-      title: "Install Ceiling Fan in Bedroom",
-      description: "Need an electrician to install a ceiling fan in my master bedroom. I already have the fan, just need professional installation with proper wiring.",
-      category: "Electrical",
-      location: "Queens, NY",
-      budget: { min: 100, max: 200 },
-      postedTime: "1 day ago", 
-      urgency: "low" as const,
-      client: {
-        name: "Jessica Park",
-        rating: 4.7,
-        jobsPosted: 5
-      },
-      bidsCount: 15,
-      images: []
-    }
-  ];
+interface Location {
+  country: string;
+  cities: string[];
+}
 
-  const displayJobs = jobs.length > 0 ? jobs : sampleJobs;
-  const categories = ["All Categories", "Plumbing", "Electrical", "Cleaning", "Handyman", "HVAC", "Painting"];
+const allLocations: Location[] = [
+  { country: "Pakistan", cities: ["Karachi", "Lahore", "Islamabad", "Peshawar", "Quetta"] },
+  { country: "USA", cities: ["New York", "Los Angeles", "Chicago", "Houston"] },
+  // Add more countries as needed
+];
+
+const ScrollableDropdown = ({
+  options,
+  selected,
+  onSelect,
+  detectLocation,
+}: {
+  options: string[];
+  selected: string;
+  onSelect: (value: string) => void;
+  detectLocation: () => void;
+}) => {
+  const [open, setOpen] = useState(false);
 
   return (
-    <div className="container mx-auto px-4 py-8">
-      {/* Header */}
-      <div className="mb-8">
-        <h1 className="text-3xl font-bold mb-2">Find Your Next Job</h1>
-        <p className="text-muted-foreground">Browse available jobs in your area and place competitive bids</p>
-      </div>
+    <div className="relative inline-block">
+      <button
+        onClick={() => setOpen(!open)}
+        className="inline-flex items-center border rounded-lg py-2 pl-10 pr-4 focus:outline-none focus:ring-2 focus:ring-blue-400"
+      >
+        <MapPin className="absolute left-3 w-4 h-4 text-gray-400" />
+        <span className="truncate max-w-xs">{selected || "Select Location"}</span>
+        <ChevronDown className="w-4 h-4 text-gray-400 ml-2" />
+      </button>
 
+      {open && (
+        <ul className="absolute z-10 mt-1 w-max max-w-xs max-h-48 overflow-y-auto bg-white border rounded-lg shadow-lg">
+          <li
+            onClick={() => {
+              detectLocation();
+              setOpen(false);
+            }}
+            className="px-4 py-2 hover:bg-blue-100 cursor-pointer whitespace-nowrap"
+          >
+            Use my current location
+          </li>
+          {options.map((option) => (
+            <li
+              key={option}
+              onClick={() => {
+                onSelect(option);
+                setOpen(false);
+              }}
+              className="px-4 py-2 hover:bg-blue-100 cursor-pointer whitespace-nowrap"
+            >
+              {option}
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+};
+
+const JobBoard = ({ jobs = [] }: JobBoardProps) => {
+  const [selectedJob, setSelectedJob] = useState<Job | null>(null);
+  const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
+  const [currentCountry, setCurrentCountry] = useState<string>("Pakistan");
+  const [cities, setCities] = useState<string[]>([]);
+  const [selectedCity, setSelectedCity] = useState<string>("All Locations");
+  const [userCoords, setUserCoords] = useState<{ lat: number; lon: number } | null>(null);
+
+  useEffect(() => {
+    const loc = allLocations.find((l) => l.country === currentCountry);
+    if (loc) setCities(loc.cities);
+  }, [currentCountry]);
+
+  const detectLocation = () => {
+    if (!navigator.geolocation) {
+      alert("Geolocation is not supported by your browser");
+      return;
+    }
+
+    navigator.geolocation.getCurrentPosition(
+      async (position) => {
+        const { latitude, longitude } = position.coords;
+        setUserCoords({ lat: latitude, lon: longitude });
+
+        // Reverse geocode to get city and country
+        const res = await fetch(
+          `https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}`
+        );
+        const data = await res.json();
+        const country = data.address.country || "Pakistan";
+        const city = data.address.city || data.address.town || data.address.village || "";
+
+        setCurrentCountry(country);
+        setSelectedCity(city);
+
+        const loc = allLocations.find((l) => l.country === country);
+        if (loc) setCities(loc.cities);
+      },
+      (err) => {
+        console.error(err);
+        alert("Unable to get your location");
+      }
+    );
+  };
+
+  const categories = ["All Categories", "Plumbing", "Electrical", "Cleaning", "Handyman", "HVAC", "Painting"];
+
+  // Filter jobs safely using location_address
+  const filteredJobs = jobs.filter((job) => {
+    if (selectedCity === `All over ${currentCountry}`) return true; // show all jobs in country
+    if (selectedCity === "All Locations") return true;
+    if (selectedCity === "Use my current location" && userCoords) return true;
+
+    return (job.location_address ?? "") === selectedCity;
+  });
+
+  return (
+    <div className="relative">
       {/* Filters */}
-      <div className="bg-card rounded-lg p-6 mb-8 shadow-sm border">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-4">
-          <div className="relative">
-            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-            <Input 
-              placeholder="Search jobs..." 
-              className="pl-10"
+      <div className="bg-white rounded-xl shadow-md p-6 mb-8 flex flex-col md:flex-row gap-4 items-center justify-between">
+        <div className="flex-1 flex gap-3 items-center">
+          {/* Search */}
+          <div className="relative flex-1">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+            <input
+              type="text"
+              placeholder="Search jobs..."
+              className="pl-10 border rounded-lg w-full py-2 focus:outline-none focus:ring-2 focus:ring-blue-400"
             />
           </div>
-          
-          <Select>
-            <SelectTrigger>
-              <SelectValue placeholder="Category" />
-            </SelectTrigger>
-            <SelectContent>
-              {categories.map((category) => (
-                <SelectItem key={category} value={category.toLowerCase()}>
-                  {category}
-                </SelectItem>
+
+          {/* Categories */}
+          <div className="relative inline-block">
+            <select className="appearance-none border rounded-lg py-2 px-4 pr-10 focus:outline-none focus:ring-2 focus:ring-blue-400">
+              {categories.map((cat) => (
+                <option key={cat} value={cat.toLowerCase()}>
+                  {cat}
+                </option>
               ))}
-            </SelectContent>
-          </Select>
-
-          <div className="relative">
-            <MapPin className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-            <Input 
-              placeholder="Location" 
-              className="pl-10"
-            />
+            </select>
+            <svg
+              className="w-4 h-4 absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+            </svg>
           </div>
 
-          <Select>
-            <SelectTrigger>
-              <SelectValue placeholder="Budget Range" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="0-100">$0 - $100</SelectItem>
-              <SelectItem value="100-300">$100 - $300</SelectItem>
-              <SelectItem value="300-500">$300 - $500</SelectItem>
-              <SelectItem value="500+">$500+</SelectItem>
-            </SelectContent>
-          </Select>
+          {/* Location Dropdown */}
+          <ScrollableDropdown
+            options={[`All over ${currentCountry}`, ...cities]}
+            selected={selectedCity}
+            onSelect={setSelectedCity}
+            detectLocation={detectLocation}
+          />
         </div>
 
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <Badge variant="secondary" className="cursor-pointer hover:bg-secondary-hover">
-              Urgent <span className="ml-1">×</span>
-            </Badge>
-            <Badge variant="secondary" className="cursor-pointer hover:bg-secondary-hover">
-              Plumbing <span className="ml-1">×</span>
-            </Badge>
-            <Button variant="ghost" size="sm" className="text-muted-foreground">
-              Clear all
-            </Button>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <Button
-              variant={viewMode === "grid" ? "default" : "ghost"}
-              size="sm"
-              onClick={() => setViewMode("grid")}
-            >
-              <Grid className="h-4 w-4" />
-            </Button>
-            <Button
-              variant={viewMode === "list" ? "default" : "ghost"}
-              size="sm"
-              onClick={() => setViewMode("list")}
-            >
-              <List className="h-4 w-4" />
-            </Button>
-          </div>
+        {/* View Mode Buttons */}
+        <div className="flex gap-2 mt-2 md:mt-0">
+          <button
+            className={`p-2 rounded-lg ${viewMode === "grid" ? "bg-blue-600 text-white" : "bg-gray-200"}`}
+            onClick={() => setViewMode("grid")}
+          >
+            <Grid className="w-5 h-5" />
+          </button>
+          <button
+            className={`p-2 rounded-lg ${viewMode === "list" ? "bg-blue-600 text-white" : "bg-gray-200"}`}
+            onClick={() => setViewMode("list")}
+          >
+            <List className="w-5 h-5" />
+          </button>
         </div>
       </div>
 
-      {/* Results Header */}
-      <div className="flex items-center justify-between mb-6">
-        <div>
-          <p className="text-sm text-muted-foreground">
-            Showing {displayJobs.length} jobs • Updated 2 minutes ago
-          </p>
-        </div>
-        <Select>
-          <SelectTrigger className="w-48">
-            <SelectValue placeholder="Sort by: Newest First" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="newest">Newest First</SelectItem>
-            <SelectItem value="budget-high">Highest Budget</SelectItem>
-            <SelectItem value="budget-low">Lowest Budget</SelectItem>
-            <SelectItem value="distance">Closest First</SelectItem>
-          </SelectContent>
-        </Select>
-      </div>
-
-      {/* Job Grid */}
-      <div className={`grid gap-6 ${viewMode === "grid" ? "grid-cols-1 lg:grid-cols-2 xl:grid-cols-3" : "grid-cols-1"}`}>
-        {displayJobs.map((job) => (
-          <JobCard key={job.id} job={job} />
+      {/* Job Grid/List */}
+      <div className={`grid gap-6 ${viewMode === "grid" ? "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3" : "grid-cols-1"}`}>
+        {filteredJobs.map((job) => (
+          <JobCard key={job.id} job={job} onClick={setSelectedJob} />
         ))}
       </div>
 
-      {/* Load More */}
-      <div className="text-center mt-8">
-        <Button variant="outline" size="lg">
-          Load More Jobs
-        </Button>
-      </div>
+      {/* Right Slide Panel for Job Details */}
+      {selectedJob && <JobDetailsPage job={selectedJob} onClose={() => setSelectedJob(null)} />}
     </div>
   );
 };

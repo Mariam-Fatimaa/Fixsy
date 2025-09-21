@@ -8,6 +8,7 @@ import * as Dialog from "@radix-ui/react-dialog";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { useNavigate } from "react-router-dom";
 import {
   Select,
   SelectTrigger,
@@ -43,6 +44,7 @@ interface Job {
 
 const MyJobs = () => {
   const { user } = useAuthContext();
+  const navigate = useNavigate();
   const { toast } = useToast();
 
   const [jobs, setJobs] = useState<Job[]>([]);
@@ -156,14 +158,14 @@ const MyJobs = () => {
       {/* Header */}
       <div className="flex justify-between items-center mb-6">
         <h1 className="text-3xl font-bold">My Jobs</h1>
-        <Button
-          onClick={() => {
-            window.location.href = "/post-job";
-          }}
-          className="bg-gradient-primary text-white hover:opacity-90"
-        >
-          <Plus className="w-4 h-4 mr-2" /> Post New Job
-        </Button>
+        {jobs.length > 0 && (
+          <Button
+            onClick={() => navigate("/post-job", { state: { breadcrumbs: ["Home", "My Jobs"] } })}
+            className="bg-gradient-primary text-white hover:opacity-90"
+          >
+            <Plus className="w-4 h-4 mr-2" /> Post New Job
+          </Button>
+        )}
       </div>
 
       {/* Empty state */}
@@ -174,16 +176,14 @@ const MyJobs = () => {
             Start by posting your first job and connect with local professionals.
           </p>
           <Button
-            onClick={() => {
-              window.location.href = "/post-job";
-            }}
+            onClick={() => navigate("/post-job", { state: { breadcrumbs: ["Home", "My Jobs"] } })}
             className="bg-gradient-primary text-white hover:opacity-90"
           >
             <Plus className="w-4 h-4 mr-2" /> Post Your First Job
           </Button>
         </div>
       ) : (
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 items-start">
           {jobs.map((job) => {
             const isExpanded = expandedJobId === job.id;
             return (
@@ -230,37 +230,26 @@ const MyJobs = () => {
                   </div>
                 </CardHeader>
 
-                <CardContent>
-                  <p className={isExpanded ? "" : "line-clamp-3 mb-3"}>
-                    {job.description}
-                  </p>
+                <CardContent
+                  className={`overflow-hidden transition-all duration-300 ${isExpanded ? "h-auto" : "h-20" // 40 = collapsed height (adjust as needed)
+                    }`}
+                >
+                  <p className="mb-3">{job.description}</p>
                   {isExpanded && (
                     <>
-                      {job.proposed_price && (
-                        <p className="font-medium mb-2">
-                          Budget: ${job.proposed_price}
-                        </p>
-                      )}
-                      {job.location_address && (
-                        <p className="text-sm text-muted-foreground mb-2">
-                          Location: {job.location_address}
-                        </p>
-                      )}
+                      {job.proposed_price && <p className="font-medium mb-2">Budget: ${job.proposed_price}</p>}
+                      {job.location_address && <p className="text-sm text-muted-foreground mb-2">Location: {job.location_address}</p>}
                       {job.images?.length > 0 && (
                         <div className="flex gap-2 flex-wrap mb-2">
                           {job.images.map((url, i) => (
-                            <img
-                              key={i}
-                              src={url}
-                              alt={`job-img-${i}`}
-                              className="h-20 w-20 object-cover rounded-md border"
-                            />
+                            <img key={i} src={url} alt={`job-img-${i}`} className="h-20 w-20 object-cover rounded-md border" />
                           ))}
                         </div>
                       )}
                     </>
                   )}
                 </CardContent>
+
               </Card>
             );
           })}
