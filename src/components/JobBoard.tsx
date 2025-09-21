@@ -16,7 +16,6 @@ interface Location {
 const allLocations: Location[] = [
   { country: "Pakistan", cities: ["Karachi", "Lahore", "Islamabad", "Peshawar", "Quetta"] },
   { country: "USA", cities: ["New York", "Los Angeles", "Chicago", "Houston"] },
-  // Add more countries as needed
 ];
 
 const ScrollableDropdown = ({
@@ -33,10 +32,10 @@ const ScrollableDropdown = ({
   const [open, setOpen] = useState(false);
 
   return (
-    <div className="relative inline-block">
+    <div className="relative inline-block w-full sm:w-auto">
       <button
         onClick={() => setOpen(!open)}
-        className="inline-flex items-center border rounded-lg py-2 pl-10 pr-4 focus:outline-none focus:ring-2 focus:ring-blue-400"
+        className="w-full sm:w-auto inline-flex items-center border rounded-lg py-2 pl-10 pr-4 focus:outline-none focus:ring-2 focus:ring-blue-400"
       >
         <MapPin className="absolute left-3 w-4 h-4 text-gray-400" />
         <span className="truncate max-w-xs">{selected || "Select Location"}</span>
@@ -44,7 +43,7 @@ const ScrollableDropdown = ({
       </button>
 
       {open && (
-        <ul className="absolute z-10 mt-1 w-max max-w-xs max-h-48 overflow-y-auto bg-white border rounded-lg shadow-lg">
+        <ul className="absolute z-10 mt-1 w-full sm:w-max max-h-48 overflow-y-auto bg-white border rounded-lg shadow-lg">
           <li
             onClick={() => {
               detectLocation();
@@ -96,7 +95,6 @@ const JobBoard = ({ jobs = [] }: JobBoardProps) => {
         const { latitude, longitude } = position.coords;
         setUserCoords({ lat: latitude, lon: longitude });
 
-        // Reverse geocode to get city and country
         const res = await fetch(
           `https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}`
         );
@@ -119,9 +117,8 @@ const JobBoard = ({ jobs = [] }: JobBoardProps) => {
 
   const categories = ["All Categories", "Plumbing", "Electrical", "Cleaning", "Handyman", "HVAC", "Painting"];
 
-  // Filter jobs safely using location_address
   const filteredJobs = jobs.filter((job) => {
-    if (selectedCity === `All over ${currentCountry}`) return true; // show all jobs in country
+    if (selectedCity === `All over ${currentCountry}`) return true;
     if (selectedCity === "All Locations") return true;
     if (selectedCity === "Use my current location" && userCoords) return true;
 
@@ -131,10 +128,10 @@ const JobBoard = ({ jobs = [] }: JobBoardProps) => {
   return (
     <div className="relative">
       {/* Filters */}
-      <div className="bg-white rounded-xl shadow-md p-6 mb-8 flex flex-col md:flex-row gap-4 items-center justify-between">
-        <div className="flex-1 flex gap-3 items-center">
+      <div className="bg-white rounded-xl shadow-md p-4 sm:p-6 mb-8 flex flex-col sm:flex-row gap-4 sm:gap-3 items-start sm:items-center justify-between">
+        <div className="flex flex-col sm:flex-row flex-1 gap-3 w-full sm:w-auto">
           {/* Search */}
-          <div className="relative flex-1">
+          <div className="relative flex-1 w-full">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
             <input
               type="text"
@@ -144,8 +141,8 @@ const JobBoard = ({ jobs = [] }: JobBoardProps) => {
           </div>
 
           {/* Categories */}
-          <div className="relative inline-block">
-            <select className="appearance-none border rounded-lg py-2 px-4 pr-10 focus:outline-none focus:ring-2 focus:ring-blue-400">
+          <div className="relative w-full sm:w-auto">
+            <select className="appearance-none border rounded-lg py-2 px-4 pr-10 w-full sm:w-auto focus:outline-none focus:ring-2 focus:ring-blue-400">
               {categories.map((cat) => (
                 <option key={cat} value={cat.toLowerCase()}>
                   {cat}
@@ -172,7 +169,7 @@ const JobBoard = ({ jobs = [] }: JobBoardProps) => {
         </div>
 
         {/* View Mode Buttons */}
-        <div className="flex gap-2 mt-2 md:mt-0">
+        <div className="flex gap-2 mt-2 sm:mt-0">
           <button
             className={`p-2 rounded-lg ${viewMode === "grid" ? "bg-blue-600 text-white" : "bg-gray-200"}`}
             onClick={() => setViewMode("grid")}
@@ -189,13 +186,17 @@ const JobBoard = ({ jobs = [] }: JobBoardProps) => {
       </div>
 
       {/* Job Grid/List */}
-      <div className={`grid gap-6 ${viewMode === "grid" ? "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3" : "grid-cols-1"}`}>
+      <div
+        className={`grid gap-6 ${
+          viewMode === "grid" ? "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3" : "grid-cols-1"
+        }`}
+      >
         {filteredJobs.map((job) => (
           <JobCard key={job.id} job={job} onClick={setSelectedJob} />
         ))}
       </div>
 
-      {/* Right Slide Panel for Job Details */}
+      {/* Job Details Panel */}
       {selectedJob && <JobDetailsPage job={selectedJob} onClose={() => setSelectedJob(null)} />}
     </div>
   );
