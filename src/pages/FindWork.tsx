@@ -72,25 +72,29 @@ const FindWork = () => {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50">
+      <div className="min-h-screen flex flex-col items-center justify-center bg-gray-50 px-4">
         <Loader2 className="h-10 w-10 animate-spin text-blue-600" />
-        <span className="ml-3 text-lg text-gray-700">Loading jobs...</span>
+        <span className="mt-3 text-lg text-gray-700">Loading jobs...</span>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 px-6 py-10">
+    <div className="min-h-screen bg-gray-50 px-4 sm:px-6 lg:px-10 py-8 sm:py-10">
       {/* Header */}
-      <div className="text-center mb-12">
-        <h1 className="text-4xl font-extrabold text-gray-900">Browse Jobs</h1>
-        <p className="text-gray-500 mt-2 text-lg">
+      <div className="text-center mb-10 sm:mb-12">
+        <h1 className="text-3xl sm:text-4xl font-extrabold text-gray-900">
+          Browse Jobs
+        </h1>
+        <p className="text-gray-500 mt-2 text-base sm:text-lg">
           Discover your next opportunity and place competitive bids
         </p>
       </div>
 
       {/* Job Board */}
-      <JobBoard jobs={jobs} />
+      <div className="max-w-7xl mx-auto">
+        <JobBoard jobs={jobs} />
+      </div>
     </div>
   );
 };
