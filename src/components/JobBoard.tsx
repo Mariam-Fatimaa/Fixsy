@@ -79,6 +79,9 @@ const JobBoard = ({ jobs = [] }: JobBoardProps) => {
   const [selectedCity, setSelectedCity] = useState<string>("All Locations");
   const [userCoords, setUserCoords] = useState<{ lat: number; lon: number } | null>(null);
 
+  // 🔹 NEW: search state
+  const [searchQuery, setSearchQuery] = useState("");
+
   useEffect(() => {
     const loc = allLocations.find((l) => l.country === currentCountry);
     if (loc) setCities(loc.cities);
@@ -117,7 +120,15 @@ const JobBoard = ({ jobs = [] }: JobBoardProps) => {
 
   const categories = ["All Categories", "Plumbing", "Electrical", "Cleaning", "Handyman", "HVAC", "Painting"];
 
+  // 🔹 UPDATED: filter jobs by search + location
   const filteredJobs = jobs.filter((job) => {
+    const matchesSearch =
+      job.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      job.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      job.category.toLowerCase().includes(searchQuery.toLowerCase());
+
+    if (!matchesSearch) return false;
+
     if (selectedCity === `All over ${currentCountry}`) return true;
     if (selectedCity === "All Locations") return true;
     if (selectedCity === "Use my current location" && userCoords) return true;
@@ -137,6 +148,8 @@ const JobBoard = ({ jobs = [] }: JobBoardProps) => {
               type="text"
               placeholder="Search jobs..."
               className="pl-10 border rounded-lg w-full py-2 focus:outline-none focus:ring-2 focus:ring-blue-400"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)} // 🔹 added binding
             />
           </div>
 
@@ -191,9 +204,13 @@ const JobBoard = ({ jobs = [] }: JobBoardProps) => {
           viewMode === "grid" ? "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3" : "grid-cols-1"
         }`}
       >
-        {filteredJobs.map((job) => (
-          <JobCard key={job.id} job={job} onClick={setSelectedJob} />
-        ))}
+        {filteredJobs.length > 0 ? (
+          filteredJobs.map((job) => (
+            <JobCard key={job.id} job={job} onClick={setSelectedJob} />
+          ))
+        ) : (
+          <p className="text-gray-500">No jobs found.</p>
+        )}
       </div>
 
       {/* Job Details Panel */}

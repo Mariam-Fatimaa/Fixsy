@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button";
-import { Search, Bell, Menu, MapPin, LogOut } from "lucide-react";
+import { Bell, Menu, MapPin, LogOut } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import { useAuthContext } from "@/contexts/AuthContext";
 import {
   Sheet,
@@ -22,40 +22,27 @@ interface Notification {
 
 const Header = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   const { user, signOut } = useAuthContext();
 
-  const [notifications, setNotifications] = useState<Notification[]>([
-    { id: 1, title: "New applicant for your job post", description: "Someone applied to your job post", time: "2h ago", unread: true },
-    { id: 2, title: "Profile approved", description: "Your profile is now verified", time: "1d ago", unread: false },
-    { id: 3, title: "New messages", description: "You have 2 new messages", time: "3d ago", unread: false },
-    { id: 4, title: "Reminder: Submit invoice", description: "Invoice due tomorrow", time: "4d ago", unread: true },
-    { id: 5, title: "Job post expired", description: "Your job post has expired", time: "5d ago", unread: false },
-    { id: 6, title: "Live update", description: "New notification added", time: "Just now", unread: true },
-    { id: 7, title: "System Alert", description: "Server maintenance scheduled", time: "5h ago", unread: true },
-  ]);
-
-  const [visibleCount, setVisibleCount] = useState(5);
+  const [notifications, setNotifications] = useState<Notification[]>([]);
+  const [userLocation, setUserLocation] = useState<string>("Detecting...");
 
   const handleSignOut = async () => {
     await signOut();
     navigate("/");
   };
 
-  const markAsRead = (id: number) => {
-    setNotifications((prev) => prev.map((n) => (n.id === id ? { ...n, unread: false } : n)));
-  };
+  const isActive = (path: string) => location.pathname === path;
 
-  const markAllAsRead = () => {
-    setNotifications((prev) => prev.map((n) => ({ ...n, unread: false })));
-  };
-
+  // mock live notifications
   useEffect(() => {
     const interval = setInterval(() => {
       setNotifications((prev) => [
         {
           id: prev.length + 1,
-          title: "Live update notification",
-          description: "This is a new notification",
+          title: "New notification",
+          description: "This is a new one",
           time: "Just now",
           unread: true,
         },
@@ -65,122 +52,179 @@ const Header = () => {
     return () => clearInterval(interval);
   }, []);
 
-  const loadMore = () => setVisibleCount((prev) => prev + 3);
+  // Detect location using Geolocation API or fallback to IP API
+  useEffect(() => {
+    if ("geolocation" in navigator) {
+      navigator.geolocation.getCurrentPosition(
+        async (position) => {
+          try {
+            const { latitude, longitude } = position.coords;
+            // Use OpenCage API / Nominatim or any reverse geocoding API
+            const res = await fetch(
+              `https://nominatim.openstreetmap.org/reverse?lat=${latitude}&lon=${longitude}&format=json`
+            );
+            const data = await res.json();
+            setUserLocation(data?.address?.country || "Unknown");
+          } catch {
+            setUserLocation("Unknown");
+          }
+        },
+        () => {
+          // Fallback: use IP API if user denies geolocation
+          fetch("https://ipapi.co/json/")
+            .then((res) => res.json())
+            .then((data) => setUserLocation(data.country_name))
+            .catch(() => setUserLocation("Unknown"));
+        }
+      );
+    } else {
+      // Fallback: IP detection only
+      fetch("https://ipapi.co/json/")
+        .then((res) => res.json())
+        .then((data) => setUserLocation(data.country_name))
+        .catch(() => setUserLocation("Unknown"));
+    }
+  }, []);
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-      <div className="container flex h-16 items-center justify-between px-4">
+    <header className="fixed top-0 left-0 right-0 z-50 flex justify-center">
+      <div className="mt-4 flex items-center justify-between gap-8 px-6 py-3 rounded-full bg-white/90 dark:bg-gray-900/80 backdrop-blur-md shadow-md w-auto max-w-[1200px]">
         {/* Logo */}
-        <div className="flex items-center gap-2">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-primary">
-            <span className="text-sm font-bold text-primary-foreground">F</span>
+        <div
+          className="flex items-center gap-2 select-none cursor-pointer"
+          onClick={() => navigate("/")}
+        >
+          <div className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-r from-blue-500 to-purple-500">
+            <span className="text-sm font-bold text-white">F</span>
           </div>
-          <span className="text-xl font-bold">Fixsy</span>
+          <span className="text-lg font-bold">Fixsy</span>
         </div>
 
-        {/* Search Bar */}
-        <div className="hidden md:flex flex-1 max-w-md mx-8">
-          <div className="relative w-full">
-            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-            <input
-              type="text"
-              placeholder="Search for services..."
-              className="w-full rounded-lg border bg-background pl-10 pr-4 py-2 text-sm outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-normal"
-            />
-          </div>
-        </div>
-
-        {/* Navigation */}
-        <nav className="hidden lg:flex items-center gap-8 mr-8">
-          <button onClick={() => navigate("/find-work")} className="text-sm font-medium hover:text-primary transition-colors duration-fast">Browse Jobs</button>
-          <button onClick={() => navigate("/for-professionals")} className="text-sm font-medium hover:text-primary transition-colors duration-fast">For Professionals</button>
+        {/* Nav (Desktop) */}
+        <nav className="hidden lg:flex items-center gap-6">
+          <button
+            onClick={() => navigate("/")}
+            className={`text-sm font-medium ${isActive("/") ? "text-primary" : "text-gray-700 hover:text-primary"
+              }`}
+          >
+            Home
+          </button>
+          <button
+            onClick={() => navigate("/find-work")}
+            className={`text-sm font-medium ${isActive("/find-work")
+              ? "text-primary"
+              : "text-gray-700 hover:text-primary"
+              }`}
+          >
+            Browse Jobs
+          </button>
           {user && (
-            <button onClick={() => navigate("/my-jobs")} className="text-sm font-medium hover:text-primary transition-colors duration-fast">My Jobs</button>
+            <button
+              onClick={() => navigate("/my-jobs")}
+              className={`text-sm font-medium ${isActive("/my-jobs")
+                ? "text-primary"
+                : "text-gray-700 hover:text-primary"
+                }`}
+            >
+              My Jobs
+            </button>
           )}
         </nav>
 
         {/* Actions */}
-        <div className="flex items-center gap-5">
+        <div className="flex items-center gap-4">
           {/* Location */}
-          <div className="hidden sm:flex items-center gap-1 text-xs text-muted-foreground/80">
-            <MapPin className="h-4 w-4" />
-            <span>Pakistan</span>
+          <div
+            className="hidden sm:flex items-center gap-2 rounded-full bg-gray-100 dark:bg-gray-800 px-3 py-1 cursor-pointer"
+            onClick={() => window.location.reload()} // click to re-detect location
+          >
+            <MapPin className="h-4 w-4 text-blue-500" />
+            <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
+              {userLocation}
+            </span>
           </div>
 
           {/* Notifications */}
           {user && (
             <Sheet>
-              <SheetTrigger>
+              <SheetTrigger asChild>
                 <Button variant="ghost" size="sm" className="relative">
                   <Bell className="h-4 w-4" />
                   {notifications.filter((n) => n.unread).length > 0 && (
-                    <Badge className="absolute -top-1 -right-1 h-5 w-5 flex items-center justify-center text-xs bg-destructive hover:bg-destructive">
+                    <Badge className="absolute -top-1 -right-1 h-5 w-5 flex items-center justify-center text-xs bg-red-500">
                       {notifications.filter((n) => n.unread).length}
                     </Badge>
                   )}
                 </Button>
               </SheetTrigger>
-
-              <SheetContent side="right" className="z-[9999] w-80 sm:w-96">
-                <SheetHeader className="flex justify-between items-center">
+              <SheetContent side="right" className="w-80 sm:w-96">
+                <SheetHeader>
                   <SheetTitle>Notifications</SheetTitle>
-                  <Button variant="ghost" size="sm" className="text-xs text-muted-foreground" onClick={markAllAsRead}>Mark All as Read</Button>
                 </SheetHeader>
-
-                {/* Scrollable notifications container with light scrollbar */}
-                <div className="mt-4 flex flex-col divide-y divide-muted/30 max-h-[400px] overflow-y-auto scrollbar-light">
-                  {notifications.slice(0, visibleCount).map((n) => (
+                <div className="mt-4 flex flex-col divide-y max-h-[400px] overflow-y-auto">
+                  {notifications.map((n) => (
                     <div
                       key={n.id}
-                      onClick={() => markAsRead(n.id)}
-                      className={`flex items-start justify-between py-3 px-2 rounded cursor-pointer transition-colors
-                        ${n.unread ? "bg-white dark:bg-background-light" : "bg-muted/50 dark:bg-muted/30"}
-                        hover:bg-muted`}
+                      className={`py-3 px-2 ${n.unread ? "bg-gray-100" : "bg-white"
+                        }`}
                     >
-                      <div className="flex items-center gap-3">
-                        {/* Colored dot for new/old notifications */}
-                        <span className={`h-3 w-3 rounded-full mt-1 ${n.unread ? "bg-destructive" : "bg-gray-300"}`}></span>
-                        <div className="flex flex-col">
-                          <span className="text-sm font-medium text-foreground">{n.title}</span>
-                          <span className="text-xs text-muted-foreground">{n.description}</span>
-                        </div>
-                      </div>
-                      <span className="text-xs text-muted-foreground">{n.time}</span>
+                      <p className="text-sm font-medium">{n.title}</p>
+                      <p className="text-xs text-gray-500">{n.description}</p>
+                      <span className="text-xs text-gray-400">{n.time}</span>
                     </div>
                   ))}
-
-                  {visibleCount < notifications.length && (
-                    <Button variant="outline" size="sm" className="mt-2 mx-auto w-full" onClick={loadMore}>
-                      Load More
-                    </Button>
-                  )}
                 </div>
-
               </SheetContent>
             </Sheet>
           )}
 
-          {/* User Auth */}
+          {/* Auth */}
           {user ? (
-            <div className="flex items-center gap-2">
-              <Button variant="ghost" size="sm" onClick={handleSignOut}>
-                <LogOut className="h-4 w-4" />
-              </Button>
-            </div>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={handleSignOut}
+              className="hover:text-primary"
+            >
+              <LogOut className="h-4 w-4" />
+            </Button>
           ) : (
             <>
-              <Button variant="ghost" size="sm" onClick={() => navigate("/auth")}>Sign In</Button>
-              <Button className="bg-gradient-primary hover:opacity-90 transition-opacity duration-fast shadow-md" onClick={() => navigate("/auth")}>Sign Up</Button>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => navigate("/auth")}
+              >
+                Sign In
+              </Button>
+              <Button
+                className="bg-gradient-to-r from-blue-500 to-purple-500 text-white shadow-md"
+                onClick={() => navigate("/auth")}
+              >
+                Sign Up
+              </Button>
             </>
           )}
 
           {/* Post Job */}
           {user && (
-            <Button className="bg-gradient-primary hover:opacity-90 transition-opacity duration-fast shadow-md" onClick={() => navigate("/post-job")}>Post a Job</Button>
+            <Button
+              className="hidden sm:inline-flex bg-gradient-to-r from-blue-500 to-purple-500 text-white shadow-md"
+              onClick={() => navigate("/post-job")}
+            >
+              Post a Job
+            </Button>
           )}
 
-          {/* Mobile Menu */}
-          <Button variant="ghost" size="sm" className="md:hidden"><Menu className="h-4 w-4" /></Button>
+          {/* Mobile Hamburger */}
+          <Button
+            variant="ghost"
+            size="sm"
+            className="lg:hidden"
+            onClick={() => navigate("/menu")}
+          >
+            <Menu className="h-5 w-5" />
+          </Button>
         </div>
       </div>
     </header>
