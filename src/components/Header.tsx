@@ -1,6 +1,12 @@
 import { Button } from "@/components/ui/button";
 import { Menu, MapPin, LogOut } from "lucide-react";
-import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet";
 import { useNavigate } from "react-router-dom";
 import { useAuthContext } from "@/contexts/AuthContext";
 import { useState, useEffect } from "react";
@@ -15,7 +21,7 @@ const Header = () => {
     navigate("/");
   };
 
-  // 🌍 Location detection (same logic)
+  // 🌍 Location detection logic
   useEffect(() => {
     if ("geolocation" in navigator) {
       navigator.geolocation.getCurrentPosition(
@@ -49,7 +55,6 @@ const Header = () => {
   return (
     <header className="fixed top-0 left-0 right-0 z-50 bg-white/80 dark:bg-gray-900/80 backdrop-blur-md shadow-sm">
       <div className="max-w-7xl mx-auto flex items-center justify-between px-6 py-3">
-        
         {/* 🔹 Logo */}
         <div
           className="flex items-center gap-2 cursor-pointer select-none"
@@ -64,7 +69,32 @@ const Header = () => {
         </div>
 
         {/* 💻 Desktop */}
-        <div className="hidden sm:flex items-center gap-4">
+        <div className="hidden sm:flex items-center gap-6">
+          {/* Links */}
+          {user && (
+            <>
+              <button
+                onClick={() => navigate("/")}
+                className="text-sm font-medium text-gray-700 dark:text-gray-300 hover:text-blue-600 transition"
+              >
+                Home
+              </button>
+              <button
+                onClick={() => navigate("/my-jobs")}
+                className="text-sm font-medium text-gray-700 dark:text-gray-300 hover:text-blue-600 transition"
+              >
+                My Jobs
+              </button>
+            </>
+          )}
+
+          <button
+            onClick={() => navigate("/support")}
+            className="text-sm font-medium text-gray-700 dark:text-gray-300 hover:text-blue-600 transition"
+          >
+            Support / Help
+          </button>
+
           {/* Location */}
           <div
             className="flex items-center gap-2 rounded-md bg-gray-100 dark:bg-gray-800 px-3 py-1 cursor-pointer"
@@ -76,7 +106,7 @@ const Header = () => {
             </span>
           </div>
 
-          {/* Auth */}
+          {/* Auth Buttons */}
           {user ? (
             <Button
               variant="ghost"
@@ -84,7 +114,7 @@ const Header = () => {
               onClick={handleSignOut}
               className="hover:text-primary"
             >
-              <LogOut className="h-4 w-4" />
+              <LogOut className="h-4 w-4 mr-1" /> Log Out
             </Button>
           ) : (
             <Button
@@ -111,7 +141,33 @@ const Header = () => {
                 <SheetTitle>Menu</SheetTitle>
               </SheetHeader>
               <div className="mt-4 flex flex-col gap-4">
-                {/* Location */}
+                {user && (
+                  <>
+                    <Button
+                      variant="ghost"
+                      onClick={() => navigate("/")}
+                      className="justify-start text-left w-full"
+                    >
+                      Home
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      onClick={() => navigate("/my-jobs")}
+                      className="justify-start text-left w-full"
+                    >
+                      My Jobs
+                    </Button>
+                  </>
+                )}
+
+                <Button
+                  variant="ghost"
+                  onClick={() => navigate("/support")}
+                  className="justify-start text-left w-full"
+                >
+                  Support / Help
+                </Button>
+
                 <div
                   className="flex items-center gap-2 rounded-md bg-gray-100 dark:bg-gray-800 px-3 py-2 cursor-pointer"
                   onClick={() => window.location.reload()}
@@ -122,14 +178,13 @@ const Header = () => {
                   </span>
                 </div>
 
-                {/* Auth */}
                 {user ? (
                   <Button
                     variant="ghost"
                     onClick={handleSignOut}
                     className="justify-start text-left w-full"
                   >
-                    <LogOut className="h-4 w-4 mr-2" /> Sign Out
+                    <LogOut className="h-4 w-4 mr-2" /> Log Out
                   </Button>
                 ) : (
                   <Button
