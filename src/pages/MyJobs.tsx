@@ -18,7 +18,6 @@ import {
 } from "@/components/ui/select";
 import { useState, useEffect } from "react";
 
-// Define allowed categories
 type Category =
   | "cleaning"
   | "plumbing"
@@ -80,7 +79,6 @@ const MyJobs = () => {
     fetchJobs();
   }, [user, toast]);
 
-  // Delete a job
   const handleDelete = async (id: string) => {
     const { error } = await supabase.from("jobs").delete().eq("id", id);
     if (error) {
@@ -99,7 +97,6 @@ const MyJobs = () => {
     setDeleteJobId(null);
   };
 
-  // Update a job
   const handleUpdate = async () => {
     if (!editJob) return;
 
@@ -160,7 +157,9 @@ const MyJobs = () => {
         <h1 className="text-3xl font-bold">My Jobs</h1>
         {jobs.length > 0 && (
           <Button
-            onClick={() => navigate("/post-job", { state: { breadcrumbs: ["Home", "My Jobs"] } })}
+            onClick={() =>
+              navigate("/post-job", { state: { breadcrumbs: ["Home", "My Jobs"] } })
+            }
             className="bg-gradient-primary text-white hover:opacity-90"
           >
             <Plus className="w-4 h-4 mr-2" /> Post New Job
@@ -168,7 +167,7 @@ const MyJobs = () => {
         )}
       </div>
 
-      {/* Empty state */}
+      {/* Empty State */}
       {jobs.length === 0 ? (
         <div className="text-center py-20 border rounded-lg bg-muted/30">
           <h2 className="text-xl font-semibold mb-2">No jobs posted yet</h2>
@@ -176,7 +175,9 @@ const MyJobs = () => {
             Start by posting your first job and connect with local professionals.
           </p>
           <Button
-            onClick={() => navigate("/post-job", { state: { breadcrumbs: ["Home", "My Jobs"] } })}
+            onClick={() =>
+              navigate("/post-job", { state: { breadcrumbs: ["Home", "My Jobs"] } })
+            }
             className="bg-gradient-primary text-white hover:opacity-90"
           >
             <Plus className="w-4 h-4 mr-2" /> Post Your First Job
@@ -189,23 +190,24 @@ const MyJobs = () => {
             return (
               <Card
                 key={job.id}
-                className="shadow-sm hover:shadow-md transition-shadow cursor-pointer"
+                className="shadow-sm hover:shadow-md transition-shadow cursor-pointer w-full"
                 onClick={() => setExpandedJobId(isExpanded ? null : job.id)}
               >
-                <CardHeader>
-                  <div className="flex justify-between items-start w-full">
-                    {/* Left: Title + Category */}
-                    <div className="flex flex-col min-w-0">
-                      <CardTitle className="text-lg font-semibold truncate">
+                <CardHeader className="p-4 sm:p-5">
+                  {/* Main header row: title/category on left (shrinkable), buttons on right (no-wrap) */}
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="min-w-0 flex-1">
+                      {/* Title: ensure truncation always works */}
+                      <CardTitle className="text-base sm:text-lg font-semibold truncate whitespace-nowrap overflow-hidden">
                         {job.title}
                       </CardTitle>
                       <p className="text-sm text-muted-foreground truncate">
-                        {job.category}
+                        {job.category.replace("_", " ")}
                       </p>
                     </div>
 
-                    {/* Right: Buttons */}
-                    <div className="flex flex-row gap-2 flex-shrink-0">
+                    {/* Buttons stay inline and never wrap */}
+                    <div className="flex items-center gap-2 flex-shrink-0">
                       <Button
                         variant="outline"
                         size="sm"
@@ -213,6 +215,7 @@ const MyJobs = () => {
                           e.stopPropagation();
                           setEditJob(job);
                         }}
+                        className="px-3 text-xs sm:text-sm whitespace-nowrap"
                       >
                         <Edit className="w-4 h-4 mr-1" /> Edit
                       </Button>
@@ -223,6 +226,7 @@ const MyJobs = () => {
                           e.stopPropagation();
                           setDeleteJobId(job.id);
                         }}
+                        className="px-3 text-xs sm:text-sm whitespace-nowrap"
                       >
                         <Trash2 className="w-4 h-4 mr-1" /> Delete
                       </Button>
@@ -231,25 +235,42 @@ const MyJobs = () => {
                 </CardHeader>
 
                 <CardContent
-                  className={`overflow-hidden transition-all duration-300 ${isExpanded ? "h-auto" : "h-20" // 40 = collapsed height (adjust as needed)
-                    }`}
+                  className={`overflow-hidden transition-all duration-300 px-4 sm:px-5 pb-4 ${
+                    isExpanded ? "h-auto" : "h-20"
+                  }`}
                 >
-                  <p className="mb-3">{job.description}</p>
+                  <p className="text-sm text-muted-foreground line-clamp-2 mb-3">
+                    {job.description}
+                  </p>
+
                   {isExpanded && (
                     <>
-                      {job.proposed_price && <p className="font-medium mb-2">Budget: ${job.proposed_price}</p>}
-                      {job.location_address && <p className="text-sm text-muted-foreground mb-2">Location: {job.location_address}</p>}
+                      {job.proposed_price && (
+                        <p className="font-medium mb-2 text-sm sm:text-base">
+                          Budget: ${job.proposed_price}
+                        </p>
+                      )}
+                      {job.location_address && (
+                        <p className="text-sm text-muted-foreground mb-2">
+                          <MapPin className="inline-block mr-1 h-4 w-4 text-muted-foreground" />
+                          {job.location_address}
+                        </p>
+                      )}
                       {job.images?.length > 0 && (
                         <div className="flex gap-2 flex-wrap mb-2">
                           {job.images.map((url, i) => (
-                            <img key={i} src={url} alt={`job-img-${i}`} className="h-20 w-20 object-cover rounded-md border" />
+                            <img
+                              key={i}
+                              src={url}
+                              alt={`job-img-${i}`}
+                              className="h-16 w-16 sm:h-20 sm:w-20 object-cover rounded-md border"
+                            />
                           ))}
                         </div>
                       )}
                     </>
                   )}
                 </CardContent>
-
               </Card>
             );
           })}
@@ -265,7 +286,6 @@ const MyJobs = () => {
         >
           {editJob && (
             <form className="space-y-6">
-              {/* Header with Title + Buttons */}
               <div className="flex justify-between items-center mb-6">
                 <Dialog.Title className="text-2xl font-bold">Edit Job</Dialog.Title>
                 <div className="flex gap-2">
@@ -308,7 +328,9 @@ const MyJobs = () => {
                 <Label>Category *</Label>
                 <Select
                   value={editJob.category}
-                  onValueChange={(val) => setEditJob({ ...editJob, category: val as Category })}
+                  onValueChange={(val) =>
+                    setEditJob({ ...editJob, category: val as Category })
+                  }
                 >
                   <SelectTrigger>
                     <SelectValue placeholder="Select a category" />
@@ -341,7 +363,9 @@ const MyJobs = () => {
                   id="description"
                   rows={4}
                   value={editJob.description}
-                  onChange={(e) => setEditJob({ ...editJob, description: e.target.value })}
+                  onChange={(e) =>
+                    setEditJob({ ...editJob, description: e.target.value })
+                  }
                   required
                 />
               </div>
@@ -374,7 +398,10 @@ const MyJobs = () => {
                     className="pl-10"
                     value={editJob.location_address || ""}
                     onChange={(e) =>
-                      setEditJob({ ...editJob, location_address: e.target.value })
+                      setEditJob({
+                        ...editJob,
+                        location_address: e.target.value,
+                      })
                     }
                   />
                 </div>
@@ -384,8 +411,11 @@ const MyJobs = () => {
         </Dialog.Content>
       </Dialog.Root>
 
-      {/* Delete Confirmation Modal */}
-      <Dialog.Root open={!!deleteJobId} onOpenChange={(open) => !open && setDeleteJobId(null)}>
+      {/* Delete Confirmation */}
+      <Dialog.Root
+        open={!!deleteJobId}
+        onOpenChange={(open) => !open && setDeleteJobId(null)}
+      >
         <Dialog.Overlay className="fixed inset-0 bg-black/50" />
         <Dialog.Content className="fixed top-1/2 left-1/2 w-96 -translate-x-1/2 -translate-y-1/2 bg-white p-6 rounded-lg shadow-lg">
           <Dialog.Title className="text-lg font-bold mb-4">Confirm Delete</Dialog.Title>
@@ -396,7 +426,10 @@ const MyJobs = () => {
             <Button variant="outline" onClick={() => setDeleteJobId(null)}>
               Cancel
             </Button>
-            <Button variant="destructive" onClick={() => deleteJobId && handleDelete(deleteJobId)}>
+            <Button
+              variant="destructive"
+              onClick={() => deleteJobId && handleDelete(deleteJobId)}
+            >
               Delete
             </Button>
           </div>
