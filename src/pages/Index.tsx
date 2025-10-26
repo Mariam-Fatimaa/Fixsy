@@ -2,7 +2,15 @@ import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
-import { Star, Shield, Clock, CheckCircle2, Wrench, Zap, Home, Paintbrush, Droplets, Wind } from "lucide-react";
+import {
+  Star,
+  Wrench,
+  Zap,
+  Home,
+  Paintbrush,
+  Droplets,
+  Wind,
+} from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useAuthContext } from "@/contexts/AuthContext";
 import Header from "@/components/Header";
@@ -30,7 +38,6 @@ const Index = () => {
         const cat = job.category?.trim().toLowerCase();
         if (cat) counts[cat] = (counts[cat] || 0) + 1;
       });
-
       setCategoryCounts(counts);
     };
     fetchJobCounts();
@@ -75,9 +82,9 @@ const Index = () => {
           client_id: job.client_id,
           profiles: job.profiles
             ? {
-              full_name: job.profiles.full_name ?? null,
-              avatar_url: job.profiles.avatar_url ?? null,
-            }
+                full_name: job.profiles.full_name ?? null,
+                avatar_url: job.profiles.avatar_url ?? null,
+              }
             : null,
         })) || [];
 
@@ -91,7 +98,6 @@ const Index = () => {
     fetchRecentJobs();
   }, []);
 
-  // Categories
   const categories = [
     { icon: Wrench, name: "Handyman" },
     { icon: Droplets, name: "Plumbing" },
@@ -102,16 +108,17 @@ const Index = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-background overflow-x-hidden">
+    <div className="min-h-screen bg-background overflow-x-hidden flex flex-col space-y-16 sm:space-y-20">
       <Header />
 
       {/* Hero Section */}
-      {/* Hero Section */}
       <section className="relative py-16 sm:py-20 lg:py-32 overflow-hidden">
         <div className="absolute inset-0 bg-gradient-hero opacity-10"></div>
-        <div className="container mx-auto px-4 sm:px-6 lg:px-10 relative z-10 grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+        <div className="container mx-auto px-4 sm:px-6 lg:px-10 relative z-10 grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-16 items-center text-center lg:text-left">
           <div className="space-y-6 sm:space-y-8">
-            <Badge className="bg-primary-light text-primary border-0">🚀 New: Instant Booking</Badge>
+            <Badge className="bg-primary-light text-primary border-0">
+              🚀 New: Instant Booking
+            </Badge>
             <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold leading-tight">
               Connect with{" "}
               <span className="bg-gradient-primary bg-clip-text text-transparent">
@@ -124,8 +131,7 @@ const Index = () => {
             </p>
 
             {/* Hero Buttons */}
-            <div className="flex flex-col sm:flex-row gap-4 mt-4">
-              {/* Primary: Get Started */}
+            <div className="flex flex-col sm:flex-row gap-4 mt-6 justify-center lg:justify-start">
               <Button
                 type="button"
                 size="lg"
@@ -135,7 +141,6 @@ const Index = () => {
                 Get Started
               </Button>
 
-              {/* Secondary: Post a Job */}
               <Button
                 type="button"
                 size="lg"
@@ -149,7 +154,7 @@ const Index = () => {
           </div>
 
           {/* Hero Image */}
-          <div className="relative w-full flex justify-center lg:justify-end mt-8 lg:mt-0">
+          <div className="relative w-full flex justify-center mt-8 lg:mt-0">
             <img
               src={heroImage}
               alt="Professional services"
@@ -162,7 +167,9 @@ const Index = () => {
                 </div>
                 <div>
                   <div className="font-semibold text-sm sm:text-base">4.9/5 Rating</div>
-                  <div className="text-xs sm:text-sm text-muted-foreground">From 10K+ reviews</div>
+                  <div className="text-xs sm:text-sm text-muted-foreground">
+                    From 10K+ reviews
+                  </div>
                 </div>
               </div>
             </div>
@@ -170,19 +177,17 @@ const Index = () => {
         </div>
       </section>
 
-
       {/* Categories Section */}
       <section className="py-12 sm:py-16 bg-secondary/30">
-        <div className="container mx-auto px-4 sm:px-6 lg:px-10">
-          <div className="text-center mb-8 sm:mb-12">
-            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold mb-2 sm:mb-4">
-              Popular Service Categories
-            </h2>
-            <p className="text-base sm:text-lg text-muted-foreground">
-              Find the right professional for your needs
-            </p>
-          </div>
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4 sm:gap-6">
+        <div className="container mx-auto px-4 sm:px-6 lg:px-10 text-center">
+          <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold mb-4">
+            Popular Service Categories
+          </h2>
+          <p className="text-base sm:text-lg text-muted-foreground mb-8">
+            Find the right professional for your needs
+          </p>
+
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4 sm:gap-6 justify-items-center">
             {categories.map((category, index) => {
               const Icon = category.icon;
               return (
@@ -190,10 +195,10 @@ const Index = () => {
                   key={index}
                   className="p-4 sm:p-6 text-center hover:shadow-lg transition-all duration-300 cursor-pointer group bg-gradient-card border-0"
                 >
-                  <div className="w-16 h-16 mx-auto mb-2 sm:mb-4 bg-gradient-primary rounded-2xl flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
+                  <div className="w-16 h-16 mx-auto mb-3 sm:mb-4 bg-gradient-primary rounded-2xl flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
                     <Icon className="w-6 h-6 sm:w-8 sm:h-8 text-primary-foreground" />
                   </div>
-                  <h3 className="font-semibold text-sm sm:text-base mb-1 sm:mb-2 group-hover:text-primary transition-colors duration-300 capitalize">
+                  <h3 className="font-semibold text-sm sm:text-base mb-1 group-hover:text-primary transition-colors duration-300 capitalize">
                     {category.name}
                   </h3>
                   <p className="text-xs sm:text-sm text-muted-foreground">
@@ -208,22 +213,20 @@ const Index = () => {
 
       {/* Recent Jobs Section */}
       <section className="py-12 sm:py-16">
-        <div className="container mx-auto px-4 sm:px-6 lg:px-10">
-          <div className="text-center mb-8 sm:mb-12">
-            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold mb-2 sm:mb-4">
-              Recent Job Opportunities
-            </h2>
-            <p className="text-base sm:text-lg text-muted-foreground">
-              Start bidding on jobs that match your skills
-            </p>
-          </div>
+        <div className="container mx-auto px-4 sm:px-6 lg:px-10 text-center">
+          <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold mb-4">
+            Recent Job Opportunities
+          </h2>
+          <p className="text-base sm:text-lg text-muted-foreground mb-8">
+            Start bidding on jobs that match your skills
+          </p>
 
           {isRecentLoading ? (
-            <p className="text-center text-gray-500">Loading recent jobs...</p>
+            <p className="text-gray-500">Loading recent jobs...</p>
           ) : recentJobs.length > 0 ? (
             <JobBoard jobs={recentJobs} />
           ) : (
-            <p className="text-center text-gray-500">No recent jobs available.</p>
+            <p className="text-gray-500">No recent jobs available.</p>
           )}
 
           {/* Browse All Jobs Button */}
@@ -237,18 +240,17 @@ const Index = () => {
               Browse All Jobs
             </Button>
           </div>
-
         </div>
       </section>
 
       {/* CTA Section */}
-      <section className="py-16 sm:py-20 bg-gradient-hero relative overflow-hidden">
+      <section className="py-16 sm:py-20 bg-gradient-hero relative overflow-hidden text-center">
         <div className="absolute inset-0 bg-primary/90"></div>
-        <div className="container mx-auto px-4 sm:px-6 lg:px-10 relative z-10 text-center">
+        <div className="container mx-auto px-4 sm:px-6 lg:px-10 relative z-10">
           <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-primary-foreground mb-4 sm:mb-6">
             Ready to Get Started?
           </h2>
-          <p className="text-base sm:text-lg lg:text-xl text-primary-foreground/90 mb-6 sm:mb-8 max-w-2xl mx-auto">
+          <p className="text-base sm:text-lg lg:text-xl text-primary-foreground/90 mb-6 sm:mb-8 max-w-md sm:max-w-2xl mx-auto">
             Join thousands of homeowners already using Fixsy to get work done.
           </p>
           <Button
@@ -263,10 +265,8 @@ const Index = () => {
       </section>
 
       {/* Footer */}
-      <footer className="py-8 sm:py-12 border-t">
-        <div className="container mx-auto px-4 sm:px-6 lg:px-10 text-center text-sm sm:text-base text-muted-foreground">
-          <p>&copy; 2024 Fixsy. All rights reserved.</p>
-        </div>
+      <footer className="py-6 sm:py-12 border-t text-center text-sm sm:text-base text-muted-foreground">
+        <p>&copy; 2024 Fixsy. All rights reserved.</p>
       </footer>
     </div>
   );
