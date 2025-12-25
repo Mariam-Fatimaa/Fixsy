@@ -14,6 +14,50 @@ export type Database = {
   }
   public: {
     Tables: {
+      bids: {
+        Row: {
+          bid_amount: number
+          created_at: string
+          estimated_time: string | null
+          id: string
+          job_id: string
+          message: string | null
+          status: Database["public"]["Enums"]["bid_status"] | null
+          updated_at: string
+          worker_id: string
+        }
+        Insert: {
+          bid_amount: number
+          created_at?: string
+          estimated_time?: string | null
+          id?: string
+          job_id: string
+          message?: string | null
+          status?: Database["public"]["Enums"]["bid_status"] | null
+          updated_at?: string
+          worker_id: string
+        }
+        Update: {
+          bid_amount?: number
+          created_at?: string
+          estimated_time?: string | null
+          id?: string
+          job_id?: string
+          message?: string | null
+          status?: Database["public"]["Enums"]["bid_status"] | null
+          updated_at?: string
+          worker_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bids_job_id_fkey"
+            columns: ["job_id"]
+            isOneToOne: false
+            referencedRelation: "jobs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       jobs: {
         Row: {
           category: Database["public"]["Enums"]["job_category"]
@@ -60,37 +104,184 @@ export type Database = {
           title?: string
           updated_at?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "jobs_client_profile_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      messages: {
+        Row: {
+          attachment_url: string | null
+          content: string
+          created_at: string
+          id: string
+          job_id: string
+          message_type: string | null
+          read_at: string | null
+          receiver_id: string
+          sender_id: string
+        }
+        Insert: {
+          attachment_url?: string | null
+          content: string
+          created_at?: string
+          id?: string
+          job_id: string
+          message_type?: string | null
+          read_at?: string | null
+          receiver_id: string
+          sender_id: string
+        }
+        Update: {
+          attachment_url?: string | null
+          content?: string
+          created_at?: string
+          id?: string
+          job_id?: string
+          message_type?: string | null
+          read_at?: string | null
+          receiver_id?: string
+          sender_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "messages_job_id_fkey"
+            columns: ["job_id"]
+            isOneToOne: false
+            referencedRelation: "jobs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      notifications: {
+        Row: {
+          created_at: string
+          id: string
+          message: string
+          read: boolean | null
+          related_bid_id: string | null
+          related_job_id: string | null
+          title: string
+          type: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          message: string
+          read?: boolean | null
+          related_bid_id?: string | null
+          related_job_id?: string | null
+          title: string
+          type: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          message?: string
+          read?: boolean | null
+          related_bid_id?: string | null
+          related_job_id?: string | null
+          title?: string
+          type?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notifications_related_bid_id_fkey"
+            columns: ["related_bid_id"]
+            isOneToOne: false
+            referencedRelation: "bids"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "notifications_related_job_id_fkey"
+            columns: ["related_job_id"]
+            isOneToOne: false
+            referencedRelation: "jobs"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       profiles: {
         Row: {
           avatar_url: string | null
+          average_rating: number | null
           created_at: string
           full_name: string | null
           id: string
           is_professional: boolean | null
           phone: string | null
+          total_reviews: number | null
           updated_at: string
         }
         Insert: {
           avatar_url?: string | null
+          average_rating?: number | null
           created_at?: string
           full_name?: string | null
           id: string
           is_professional?: boolean | null
           phone?: string | null
+          total_reviews?: number | null
           updated_at?: string
         }
         Update: {
           avatar_url?: string | null
+          average_rating?: number | null
           created_at?: string
           full_name?: string | null
           id?: string
           is_professional?: boolean | null
           phone?: string | null
+          total_reviews?: number | null
           updated_at?: string
         }
         Relationships: []
+      }
+      reviews: {
+        Row: {
+          created_at: string
+          feedback: string | null
+          id: string
+          job_id: string
+          rating: number
+          reviewee_id: string
+          reviewer_id: string
+        }
+        Insert: {
+          created_at?: string
+          feedback?: string | null
+          id?: string
+          job_id: string
+          rating: number
+          reviewee_id: string
+          reviewer_id: string
+        }
+        Update: {
+          created_at?: string
+          feedback?: string | null
+          id?: string
+          job_id?: string
+          rating?: number
+          reviewee_id?: string
+          reviewer_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reviews_job_id_fkey"
+            columns: ["job_id"]
+            isOneToOne: false
+            referencedRelation: "jobs"
+            referencedColumns: ["id"]
+          },
+        ]
       }
     }
     Views: {
@@ -100,6 +291,7 @@ export type Database = {
       [_ in never]: never
     }
     Enums: {
+      bid_status: "pending" | "accepted" | "rejected"
       job_category:
         | "cleaning"
         | "plumbing"
@@ -239,6 +431,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
+      bid_status: ["pending", "accepted", "rejected"],
       job_category: [
         "cleaning",
         "plumbing",

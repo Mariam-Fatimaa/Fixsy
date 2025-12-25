@@ -30,7 +30,7 @@ const FindWork = () => {
               avatar_url
             )
           `)
-          .eq("status", "open")
+          .in("status", ["open"])
           .order("created_at", { ascending: false });
 
         if (error) throw error;

@@ -10,6 +10,7 @@ import {
 import { useNavigate } from "react-router-dom";
 import { useAuthContext } from "@/contexts/AuthContext";
 import { useState, useEffect } from "react";
+import Notification from "./Notification";
 
 const Header = () => {
   const navigate = useNavigate();
@@ -80,10 +81,22 @@ const Header = () => {
                 Home
               </button>
               <button
+                onClick={() => navigate("/find-work")}
+                className="text-sm font-medium text-gray-700 dark:text-gray-300 hover:text-blue-600 transition"
+              >
+                Find Work
+              </button>
+              <button
                 onClick={() => navigate("/my-jobs")}
                 className="text-sm font-medium text-gray-700 dark:text-gray-300 hover:text-blue-600 transition"
               >
                 My Jobs
+              </button>
+              <button
+                onClick={() => navigate("/my-applications")}
+                className="text-sm font-medium text-gray-700 dark:text-gray-300 hover:text-blue-600 transition"
+              >
+                My Applications
               </button>
             </>
           )}
@@ -108,14 +121,25 @@ const Header = () => {
 
           {/* Auth Buttons */}
           {user ? (
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={handleSignOut}
-              className="hover:text-primary"
-            >
-              <LogOut className="h-4 w-4 mr-1" /> Log Out
-            </Button>
+            <>
+              <Notification />
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => navigate("/my-profile")}
+                className="hover:text-primary"
+              >
+                Profile
+              </Button>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={handleSignOut}
+                className="hover:text-primary"
+              >
+                <LogOut className="h-4 w-4 mr-1" /> Log Out
+              </Button>
+            </>
           ) : (
             <Button
               variant="ghost"
@@ -152,10 +176,24 @@ const Header = () => {
                     </Button>
                     <Button
                       variant="ghost"
+                      onClick={() => navigate("/find-work")}
+                      className="justify-start text-left w-full"
+                    >
+                      Find Work
+                    </Button>
+                    <Button
+                      variant="ghost"
                       onClick={() => navigate("/my-jobs")}
                       className="justify-start text-left w-full"
                     >
                       My Jobs
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      onClick={() => navigate("/my-applications")}
+                      className="justify-start text-left w-full"
+                    >
+                      My Applications
                     </Button>
                   </>
                 )}
@@ -179,13 +217,26 @@ const Header = () => {
                 </div>
 
                 {user ? (
-                  <Button
-                    variant="ghost"
-                    onClick={handleSignOut}
-                    className="justify-start text-left w-full"
-                  >
-                    <LogOut className="h-4 w-4 mr-2" /> Log Out
-                  </Button>
+                  <>
+                    <div className="flex items-center gap-2 px-3 py-2">
+                      <Notification />
+                      <span className="text-sm">Notifications</span>
+                    </div>
+                    <Button
+                      variant="ghost"
+                      onClick={() => navigate("/my-profile")}
+                      className="justify-start text-left w-full"
+                    >
+                      Profile
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      onClick={handleSignOut}
+                      className="justify-start text-left w-full"
+                    >
+                      <LogOut className="h-4 w-4 mr-2" /> Log Out
+                    </Button>
+                  </>
                 ) : (
                   <Button
                     variant="ghost"

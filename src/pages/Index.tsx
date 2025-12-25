@@ -70,23 +70,24 @@ const Index = () => {
 
         if (error) throw error;
 
-        const jobsMapped: Job[] = data?.map((job: any) => ({
-          id: job.id,
-          title: job.title,
-          description: job.description,
-          category: job.category,
-          proposed_price: job.proposed_price,
-          location_address: job.location_address,
-          created_at: job.created_at,
-          images: job.images ?? [],
-          client_id: job.client_id,
-          profiles: job.profiles
-            ? {
-                full_name: job.profiles.full_name ?? null,
-                avatar_url: job.profiles.avatar_url ?? null,
-              }
-            : null,
-        })) || [];
+        const jobsMapped: Job[] =
+          data?.map((job: any) => ({
+            id: job.id,
+            title: job.title,
+            description: job.description,
+            category: job.category,
+            proposed_price: job.proposed_price,
+            location_address: job.location_address,
+            created_at: job.created_at,
+            images: job.images ?? [],
+            client_id: job.client_id,
+            profiles: job.profiles
+              ? {
+                  full_name: job.profiles.full_name ?? null,
+                  avatar_url: job.profiles.avatar_url ?? null,
+                }
+              : null,
+          })) || [];
 
         setRecentJobs(jobsMapped);
       } catch (error) {
@@ -119,27 +120,46 @@ const Index = () => {
             <Badge className="bg-primary-light text-primary border-0">
               🚀 New: Instant Booking
             </Badge>
+
+            {/* Dynamic Headline */}
             <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold leading-tight">
-              Connect with{" "}
-              <span className="bg-gradient-primary bg-clip-text text-transparent">
-                Local Experts
-              </span>{" "}
-              for Any Job
+              {user ? (
+                <>
+                  Welcome back,{" "}
+                  <span className="bg-gradient-primary bg-clip-text text-transparent">
+                    {user.user_metadata?.full_name || "Professional"}!
+                  </span>
+                </>
+              ) : (
+                <>
+                  Connect with{" "}
+                  <span className="bg-gradient-primary bg-clip-text text-transparent">
+                    Local Experts
+                  </span>{" "}
+                  for Any Job
+                </>
+              )}
             </h1>
+
+            {/* Dynamic Subtitle */}
             <p className="text-base sm:text-lg lg:text-xl text-muted-foreground leading-relaxed">
-              From plumbing to painting, find trusted professionals near you. Post your job, get competitive bids, and hire confidently.
+              {user
+                ? "Ready to start your next project? Post a job and let professionals reach out to you instantly."
+                : "From plumbing to painting, find trusted professionals near you. Post your job, get competitive bids, and hire confidently."}
             </p>
 
             {/* Hero Buttons */}
             <div className="flex flex-col sm:flex-row gap-4 mt-6 justify-center lg:justify-start">
-              <Button
-                type="button"
-                size="lg"
-                className="bg-gradient-primary text-lg px-6 sm:px-8 py-4 sm:py-6 shadow-glow hover:opacity-90 transition-opacity duration-300"
-                onClick={() => navigate("/auth?tab=signup")}
-              >
-                Get Started
-              </Button>
+              {!user && (
+                <Button
+                  type="button"
+                  size="lg"
+                  className="bg-gradient-primary text-lg px-6 sm:px-8 py-4 sm:py-6 shadow-glow hover:opacity-90 transition-opacity duration-300"
+                  onClick={() => navigate("/auth?tab=signup")}
+                >
+                  Get Started
+                </Button>
+              )}
 
               <Button
                 type="button"
@@ -148,7 +168,7 @@ const Index = () => {
                 className="text-lg px-6 sm:px-8 py-4 sm:py-6 hover:bg-secondary-hover transition-colors duration-300"
                 onClick={() => (user ? navigate("/post-job") : navigate("/auth"))}
               >
-                Post a Job
+                {user ? "Post a New Job" : "Post a Job"}
               </Button>
             </div>
           </div>

@@ -4,13 +4,17 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
+import { Star, Upload } from "lucide-react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Switch } from "@/components/ui/switch";
 
 interface Profile {
   full_name: string;
   phone?: string;
-  address?: string;
-  city?: string;
-  country?: string;
+  avatar_url?: string;
+  is_professional?: boolean;
+  average_rating?: number;
+  total_reviews?: number;
 }
 
 const MyProfile = () => {
@@ -20,17 +24,17 @@ const MyProfile = () => {
   const [profile, setProfile] = useState<Profile>({
     full_name: "",
     phone: "",
-    address: "",
-    city: "",
-    country: "",
+    avatar_url: "",
+    is_professional: false,
+    average_rating: 0,
+    total_reviews: 0,
   });
-  const [isDeleting, setIsDeleting] = useState(false);
-  const [showDeleteModal, setShowDeleteModal] = useState(false);
+
   const [loading, setLoading] = useState(true);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [uploading, setUploading] = useState(false);
 
-  const backendUrl = import.meta.env.VITE_BACKEND_URL || "http://localhost:4000";
-
-  // Fetch profile data
+  // Fetch profile
   useEffect(() => {
     if (!user) return;
 
@@ -42,8 +46,13 @@ const MyProfile = () => {
           .eq("id", user.id)
           .single();
 
-        if (error) throw error;
-        if (data) setProfile(data);
+        if (error && error.code !== "PGRST116") throw error; // ignore row not found for first time
+        if (data) {
+          setProfile(data);
+        } else {
+          // create empty profile row if not exists (RLS-safe)
+          await supabase.from("profiles").insert({ id: user.id });
+        }
       } catch (err: any) {
         toast({ title: "Error", description: err.message, variant: "destructive" });
       } finally {
@@ -54,11 +63,14 @@ const MyProfile = () => {
     fetchProfile();
   }, [user]);
 
+  // Update profile
   const handleUpdate = async () => {
     if (!user) return;
 
     try {
-      const { error } = await supabase.from("profiles").update(profile).eq("id", user.id);
+      const { error } = await supabase
+        .from("profiles")
+        .upsert(profile, { onConflict: "id" }); // upsert instead of update to avoid missing row
       if (error) throw error;
       toast({ title: "Success", description: "Profile updated!" });
     } catch (err: any) {
@@ -66,27 +78,52 @@ const MyProfile = () => {
     }
   };
 
+  // Upload avatar
+  const handleUploadAvatar = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (!e.target.files || e.target.files.length === 0) return;
+    const file = e.target.files[0];
+    setUploading(true);
+
+    const fileExt = file.name.split(".").pop();
+    const fileName = `${user?.id}.${fileExt}`;
+    const filePath = `avatars/${fileName}`;
+
+    try {
+      // Upload file
+      const { error: uploadError } = await supabase.storage
+        .from("avatars")
+        .upload(filePath, file, { upsert: true });
+
+      if (uploadError) throw uploadError;
+
+      // Get public URL
+      const { data: publicData } = supabase.storage.from("avatars").getPublicUrl(filePath);
+      const publicUrl = publicData.publicUrl;
+
+      // Update profile with avatar URL (upsert)
+      const { error: updateError } = await supabase
+        .from("profiles")
+        .upsert({ id: user?.id, avatar_url: publicUrl }, { onConflict: "id" });
+      if (updateError) throw updateError;
+
+      setProfile({ ...profile, avatar_url: publicUrl });
+      toast({ title: "Success", description: "Avatar uploaded!" });
+    } catch (err: any) {
+      toast({ title: "Error", description: err.message, variant: "destructive" });
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  // Delete account
   const handleDeleteUser = async () => {
     if (!user) return;
 
     setIsDeleting(true);
     try {
-      const res = await fetch(`${backendUrl}/delete-user`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ user_id: user.id }),
-      });
-
-      const data = await res.json();
-
-      if (!res.ok) throw new Error(data.error || "Failed to delete account");
-
-      // Sign out the user after deletion
+      await supabase.auth.admin.deleteUser(user.id);
       await signOut();
-
       toast({ title: "Deleted", description: "Your account has been permanently deleted." });
-
-      // Redirect to Index
       window.location.href = "/";
     } catch (err: any) {
       toast({ title: "Error", description: err.message, variant: "destructive" });
@@ -99,72 +136,81 @@ const MyProfile = () => {
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900 py-12 px-6">
-      <div className="max-w-4xl mx-auto bg-white dark:bg-gray-800 rounded-lg shadow-md p-8">
-        <h1 className="text-3xl font-bold mb-8">Profile Settings</h1>
+      <div className="max-w-4xl mx-auto space-y-6">
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {["Full Name", "Phone", "Address", "City", "Country"].map((label, idx) => {
-            const key = label.toLowerCase().replace(" ", "_") as keyof Profile;
-            return (
-              <div key={idx}>
-                <label className="block text-sm font-medium mb-1">{label}</label>
-                <Input
-                  type="text"
-                  value={profile[key] || ""}
-                  onChange={(e) => setProfile({ ...profile, [key]: e.target.value })}
-                  className="w-full"
+        {/* Profile Card */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-3xl font-bold">Profile</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="flex flex-col md:flex-row gap-6 items-center">
+              <div className="relative">
+                <img
+                  src={profile.avatar_url || "/default-avatar.png"}
+                  alt="Avatar"
+                  className="w-32 h-32 rounded-full object-cover border border-gray-300"
                 />
+                <label className="absolute bottom-0 right-0 bg-blue-500 hover:bg-blue-600 text-white rounded-full p-2 cursor-pointer">
+                  <Upload className="w-5 h-5" />
+                  <input type="file" className="hidden" onChange={handleUploadAvatar} />
+                </label>
               </div>
-            );
-          })}
-        </div>
 
-        <div className="mt-8 flex flex-col md:flex-row gap-4">
-          <Button
-            onClick={handleUpdate}
-            className="bg-blue-500 hover:bg-blue-600 text-white"
-          >
-            Update Profile
-          </Button>
-          <Button
-            onClick={() => setShowDeleteModal(true)}
-            className="bg-red-500 hover:bg-red-600 text-white"
-            disabled={isDeleting}
-          >
-            {isDeleting ? "Deleting..." : "Delete Account"}
-          </Button>
-        </div>
-      </div>
-
-      {/* Delete Confirmation Modal */}
-      {showDeleteModal && (
-        <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 z-50">
-          <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-lg max-w-sm w-full">
-            <h2 className="text-xl font-bold mb-4">Confirm Account Deletion</h2>
-            <p className="mb-6">
-              Are you sure you want to delete your account? This action is permanent.
-            </p>
-            <div className="flex justify-end gap-4">
-              <Button
-                onClick={() => setShowDeleteModal(false)}
-                className="bg-gray-300 hover:bg-gray-400 text-black"
-              >
-                Cancel
-              </Button>
-              <Button
-                onClick={async () => {
-                  setShowDeleteModal(false);
-                  await handleDeleteUser();
-                }}
-                className="bg-red-500 hover:bg-red-600 text-white"
-                disabled={isDeleting}
-              >
-                {isDeleting ? "Deleting..." : "Delete"}
-              </Button>
+              <div className="flex-1 space-y-4 w-full">
+                <Input
+                  placeholder="Full Name"
+                  value={profile.full_name}
+                  onChange={(e) => setProfile({ ...profile, full_name: e.target.value })}
+                />
+                <Input
+                  placeholder="Phone"
+                  value={profile.phone || ""}
+                  onChange={(e) => setProfile({ ...profile, phone: e.target.value })}
+                />
+                <div className="flex items-center gap-2">
+                  <Switch
+                    checked={profile.is_professional}
+                    onCheckedChange={(val) => setProfile({ ...profile, is_professional: val })}
+                  />
+                  <span className="text-sm">Professional Worker</span>
+                </div>
+                <div className="flex flex-wrap gap-4">
+                  <Button onClick={handleUpdate} className="bg-blue-500 hover:bg-blue-600 text-white">
+                    Update Profile
+                  </Button>
+                  <Button onClick={handleDeleteUser} className="bg-red-500 hover:bg-red-600 text-white" disabled={isDeleting}>
+                    {isDeleting ? "Deleting..." : "Delete Account"}
+                  </Button>
+                </div>
+              </div>
             </div>
-          </div>
-        </div>
-      )}
+          </CardContent>
+        </Card>
+
+        {/* Stats Card */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-2xl font-bold">Stats</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="flex items-center gap-8">
+              <div className="text-center">
+                <div className="flex items-center justify-center gap-1 mb-1">
+                  <Star className="w-6 h-6 fill-yellow-400 text-yellow-400" />
+                  <span className="text-3xl font-bold">{profile.average_rating?.toFixed(1)}</span>
+                </div>
+                <p className="text-sm text-muted-foreground">Average Rating</p>
+              </div>
+              <div className="text-center">
+                <div className="text-3xl font-bold mb-1">{profile.total_reviews}</div>
+                <p className="text-sm text-muted-foreground">Total Reviews</p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+      </div>
     </div>
   );
 };
