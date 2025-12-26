@@ -283,6 +283,44 @@ export type Database = {
           },
         ]
       }
+      support_requests: {
+        Row: {
+          id: string
+          user_id: string
+          subject: string
+          message: string
+          status: 'open' | 'in_progress' | 'resolved'
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          user_id: string
+          subject: string
+          message: string
+          status?: 'open' | 'in_progress' | 'resolved'
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          user_id?: string
+          subject?: string
+          message?: string
+          status?: 'open' | 'in_progress' | 'resolved'
+          created_at?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "support_requests_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "auth.users"
+            referencedColumns: ["id"]
+          }
+        ]
+      }      
     }
     Views: {
       [_ in never]: never

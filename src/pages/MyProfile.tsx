@@ -68,9 +68,11 @@ const MyProfile = () => {
     if (!user) return;
 
     try {
+      // Ensure 'id' is included in the object sent to upsert, as required by supabase
+      const upsertProfile = { ...profile, id: user.id };
       const { error } = await supabase
         .from("profiles")
-        .upsert(profile, { onConflict: "id" }); // upsert instead of update to avoid missing row
+        .upsert(upsertProfile, { onConflict: "id" }); // upsert instead of update to avoid missing row
       if (error) throw error;
       toast({ title: "Success", description: "Profile updated!" });
     } catch (err: any) {

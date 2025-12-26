@@ -18,6 +18,7 @@ import FindWork from "./pages/FindWork";
 import NotFound from "./pages/NotFound";
 import MyProfile from "./pages/MyProfile";
 import MyApplications from "./pages/MyApplications";
+import SupportPage from "./pages/Support";
 
 import ProtectedRoute from "./components/ProtectedRoute";
 
@@ -70,6 +71,14 @@ const App = () => (
                       element={
                         <ProtectedRoute>
                           <MyApplications />
+                        </ProtectedRoute>
+                      }
+                    />
+                    <Route
+                      path="/support"
+                      element={
+                        <ProtectedRoute>
+                          <SupportPage/>
                         </ProtectedRoute>
                       }
                     />

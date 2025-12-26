@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
@@ -19,6 +19,30 @@ import JobBoard from "@/components/JobBoard";
 import supabase from "@/integrations/supabase/client";
 import { Job } from "@/components/Types/JobTypes";
 
+// Hook for scroll animation
+const useInView = (ref: React.RefObject<HTMLElement>, rootMargin = "0px") => {
+  const [isInView, setIsInView] = useState(false);
+
+  useEffect(() => {
+    if (!ref.current) return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) setIsInView(true);
+      },
+      { threshold: 0.1, rootMargin }
+    );
+
+    observer.observe(ref.current);
+
+    return () => {
+      if (ref.current) observer.unobserve(ref.current);
+    };
+  }, [ref, rootMargin]);
+
+  return isInView;
+};
+
 const Index = () => {
   const navigate = useNavigate();
   const { user } = useAuthContext();
@@ -26,6 +50,17 @@ const Index = () => {
   const [categoryCounts, setCategoryCounts] = useState<Record<string, number>>({});
   const [recentJobs, setRecentJobs] = useState<Job[]>([]);
   const [isRecentLoading, setIsRecentLoading] = useState(true);
+
+  // Refs for sections
+  const heroRef = useRef<HTMLElement>(null);
+  const categoriesRef = useRef<HTMLElement>(null);
+  const jobsRef = useRef<HTMLElement>(null);
+  const ctaRef = useRef<HTMLElement>(null);
+
+  const inViewHero = useInView(heroRef);
+  const inViewCategories = useInView(categoriesRef);
+  const inViewJobs = useInView(jobsRef);
+  const inViewCTA = useInView(ctaRef);
 
   // Fetch category counts
   useEffect(() => {
@@ -83,9 +118,9 @@ const Index = () => {
             client_id: job.client_id,
             profiles: job.profiles
               ? {
-                  full_name: job.profiles.full_name ?? null,
-                  avatar_url: job.profiles.avatar_url ?? null,
-                }
+                full_name: job.profiles.full_name ?? null,
+                avatar_url: job.profiles.avatar_url ?? null,
+              }
               : null,
           })) || [];
 
@@ -113,7 +148,11 @@ const Index = () => {
       <Header />
 
       {/* Hero Section */}
-      <section className="relative py-16 sm:py-20 lg:py-32 overflow-hidden">
+      <section
+        ref={heroRef}
+        className={`relative py-16 sm:py-20 lg:py-32 overflow-hidden transition-all duration-1000 transform ${inViewHero ? "opacity-100 translate-y-0" : "opacity-0 translate-y-10"
+          }`}
+      >
         <div className="absolute inset-0 bg-gradient-hero opacity-10"></div>
         <div className="container mx-auto px-4 sm:px-6 lg:px-10 relative z-10 grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-16 items-center text-center lg:text-left">
           <div className="space-y-6 sm:space-y-8">
@@ -121,7 +160,6 @@ const Index = () => {
               🚀 New: Instant Booking
             </Badge>
 
-            {/* Dynamic Headline */}
             <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold leading-tight">
               {user ? (
                 <>
@@ -141,20 +179,18 @@ const Index = () => {
               )}
             </h1>
 
-            {/* Dynamic Subtitle */}
             <p className="text-base sm:text-lg lg:text-xl text-muted-foreground leading-relaxed">
               {user
                 ? "Ready to start your next project? Post a job and let professionals reach out to you instantly."
                 : "From plumbing to painting, find trusted professionals near you. Post your job, get competitive bids, and hire confidently."}
             </p>
 
-            {/* Hero Buttons */}
             <div className="flex flex-col sm:flex-row gap-4 mt-6 justify-center lg:justify-start">
               {!user && (
                 <Button
                   type="button"
                   size="lg"
-                  className="bg-gradient-primary text-lg px-6 sm:px-8 py-4 sm:py-6 shadow-glow hover:opacity-90 transition-opacity duration-300"
+                  className="px-6 sm:px-8 py-4 sm:py-6 rounded-xl font-semibold text-white bg-gradient-to-r from-[#6B46C1] to-[#805AD5] shadow-lg transition duration-300 transform hover:scale-105 hover:from-[#5A3EB0] hover:to-[#6F42C1]"
                   onClick={() => navigate("/auth?tab=signup")}
                 >
                   Get Started
@@ -164,16 +200,15 @@ const Index = () => {
               <Button
                 type="button"
                 size="lg"
-                variant="outline"
-                className="text-lg px-6 sm:px-8 py-4 sm:py-6 hover:bg-secondary-hover transition-colors duration-300"
+                className="px-6 sm:px-8 py-4 sm:py-6 rounded-xl font-semibold text-white bg-[#4C51BF] shadow-lg transition duration-300 transform hover:scale-105 hover:bg-[#3C3F9F]"
                 onClick={() => (user ? navigate("/post-job") : navigate("/auth"))}
               >
                 {user ? "Post a New Job" : "Post a Job"}
               </Button>
             </div>
+
           </div>
 
-          {/* Hero Image */}
           <div className="relative w-full flex justify-center mt-8 lg:mt-0">
             <img
               src={heroImage}
@@ -198,7 +233,11 @@ const Index = () => {
       </section>
 
       {/* Categories Section */}
-      <section className="py-12 sm:py-16 bg-secondary/30">
+      <section
+        ref={categoriesRef}
+        className={`py-12 sm:py-16 transition-all duration-1000 transform ${inViewCategories ? "opacity-100 translate-y-0" : "opacity-0 translate-y-10"
+          }`}
+      >
         <div className="container mx-auto px-4 sm:px-6 lg:px-10 text-center">
           <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold mb-4">
             Popular Service Categories
@@ -213,7 +252,9 @@ const Index = () => {
               return (
                 <Card
                   key={index}
-                  className="p-4 sm:p-6 text-center hover:shadow-lg transition-all duration-300 cursor-pointer group bg-gradient-card border-0"
+                  style={{ transitionDelay: `${index * 100}ms` }}
+                  className={`p-4 sm:p-6 text-center hover:shadow-lg transition-all duration-500 transform ${inViewCategories ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"
+                    } group bg-gradient-card border-0`}
                 >
                   <div className="w-16 h-16 mx-auto mb-3 sm:mb-4 bg-gradient-primary rounded-2xl flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
                     <Icon className="w-6 h-6 sm:w-8 sm:h-8 text-primary-foreground" />
@@ -232,7 +273,11 @@ const Index = () => {
       </section>
 
       {/* Recent Jobs Section */}
-      <section className="py-12 sm:py-16">
+      <section
+        ref={jobsRef}
+        className={`py-12 sm:py-16 transition-all duration-1000 transform ${inViewJobs ? "opacity-100 translate-y-0" : "opacity-0 translate-y-10"
+          }`}
+      >
         <div className="container mx-auto px-4 sm:px-6 lg:px-10 text-center">
           <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold mb-4">
             Recent Job Opportunities
@@ -249,7 +294,6 @@ const Index = () => {
             <p className="text-gray-500">No recent jobs available.</p>
           )}
 
-          {/* Browse All Jobs Button */}
           <div className="mt-8 text-center">
             <Button
               type="button"
@@ -264,7 +308,11 @@ const Index = () => {
       </section>
 
       {/* CTA Section */}
-      <section className="py-16 sm:py-20 bg-gradient-hero relative overflow-hidden text-center">
+      <section
+        ref={ctaRef}
+        className={`py-16 sm:py-20 bg-gradient-hero relative overflow-hidden text-center transition-all duration-1000 transform ${inViewCTA ? "opacity-100 translate-y-0" : "opacity-0 translate-y-10"
+          }`}
+      >
         <div className="absolute inset-0 bg-primary/90"></div>
         <div className="container mx-auto px-4 sm:px-6 lg:px-10 relative z-10">
           <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-primary-foreground mb-4 sm:mb-6">
