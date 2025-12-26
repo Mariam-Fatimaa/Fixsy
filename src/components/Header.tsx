@@ -7,13 +7,14 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import { useAuthContext } from "@/contexts/AuthContext";
 import { useState, useEffect } from "react";
 import Notification from "./Notification";
 
 const Header = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   const { user, signOut } = useAuthContext();
   const [userLocation, setUserLocation] = useState<string>("Detecting...");
 
@@ -22,7 +23,10 @@ const Header = () => {
     navigate("/");
   };
 
-  // 🌍 Location detection logic
+  // Check if a link is active
+  const isActive = (path: string) => location.pathname === path;
+
+  // 🌍 Location detection
   useEffect(() => {
     if ("geolocation" in navigator) {
       navigator.geolocation.getCurrentPosition(
@@ -71,42 +75,52 @@ const Header = () => {
 
         {/* 💻 Desktop */}
         <div className="hidden sm:flex items-center gap-6">
-          {/* Links */}
           {user && (
             <>
               <button
                 onClick={() => navigate("/")}
-                className="text-sm font-medium text-gray-700 dark:text-gray-300 hover:text-blue-600 transition"
+                className={`text-sm font-medium text-gray-700 dark:text-gray-300 hover:text-blue-600 transition ${
+                  isActive("/") ? "border-b-2 border-blue-500" : ""
+                }`}
               >
                 Home
               </button>
               <button
                 onClick={() => navigate("/find-work")}
-                className="text-sm font-medium text-gray-700 dark:text-gray-300 hover:text-blue-600 transition"
+                className={`text-sm font-medium text-gray-700 dark:text-gray-300 hover:text-blue-600 transition ${
+                  isActive("/find-work") ? "border-b-2 border-blue-500" : ""
+                }`}
               >
                 Find Work
               </button>
               <button
                 onClick={() => navigate("/my-jobs")}
-                className="text-sm font-medium text-gray-700 dark:text-gray-300 hover:text-blue-600 transition"
+                className={`text-sm font-medium text-gray-700 dark:text-gray-300 hover:text-blue-600 transition ${
+                  isActive("/my-jobs") ? "border-b-2 border-blue-500" : ""
+                }`}
               >
                 My Jobs
               </button>
               <button
                 onClick={() => navigate("/my-applications")}
-                className="text-sm font-medium text-gray-700 dark:text-gray-300 hover:text-blue-600 transition"
+                className={`text-sm font-medium text-gray-700 dark:text-gray-300 hover:text-blue-600 transition ${
+                  isActive("/my-applications") ? "border-b-2 border-blue-500" : ""
+                }`}
               >
                 My Applications
               </button>
+
+              {/* ✅ Support / Help only for logged-in users */}
+              <button
+                onClick={() => navigate("/support")}
+                className={`text-sm font-medium text-gray-700 dark:text-gray-300 hover:text-blue-600 transition ${
+                  isActive("/support") ? "border-b-2 border-blue-500" : ""
+                }`}
+              >
+                Support / Help
+              </button>
             </>
           )}
-
-          <button
-            onClick={() => navigate("/support")}
-            className="text-sm font-medium text-gray-700 dark:text-gray-300 hover:text-blue-600 transition"
-          >
-            Support / Help
-          </button>
 
           {/* Location */}
           <div
@@ -127,7 +141,6 @@ const Header = () => {
                 variant="ghost"
                 size="sm"
                 onClick={() => navigate("/my-profile")}
-                className="hover:text-primary"
               >
                 Profile
               </Button>
@@ -135,7 +148,6 @@ const Header = () => {
                 variant="ghost"
                 size="sm"
                 onClick={handleSignOut}
-                className="hover:text-primary"
               >
                 <LogOut className="h-4 w-4 mr-1" /> Log Out
               </Button>
@@ -145,7 +157,6 @@ const Header = () => {
               variant="ghost"
               size="sm"
               onClick={() => navigate("/auth")}
-              className="font-medium"
             >
               Sign In
             </Button>
@@ -160,60 +171,73 @@ const Header = () => {
                 <Menu className="h-5 w-5" />
               </Button>
             </SheetTrigger>
+
             <SheetContent side="right" className="w-64">
               <SheetHeader>
                 <SheetTitle>Menu</SheetTitle>
               </SheetHeader>
+
               <div className="mt-4 flex flex-col gap-4">
                 {user && (
                   <>
                     <Button
                       variant="ghost"
                       onClick={() => navigate("/")}
-                      className="justify-start text-left w-full"
+                      className={`justify-start w-full ${
+                        isActive("/") ? "font-semibold text-blue-600" : ""
+                      }`}
                     >
                       Home
                     </Button>
                     <Button
                       variant="ghost"
                       onClick={() => navigate("/find-work")}
-                      className="justify-start text-left w-full"
+                      className={`justify-start w-full ${
+                        isActive("/find-work") ? "font-semibold text-blue-600" : ""
+                      }`}
                     >
                       Find Work
                     </Button>
                     <Button
                       variant="ghost"
                       onClick={() => navigate("/my-jobs")}
-                      className="justify-start text-left w-full"
+                      className={`justify-start w-full ${
+                        isActive("/my-jobs") ? "font-semibold text-blue-600" : ""
+                      }`}
                     >
                       My Jobs
                     </Button>
                     <Button
                       variant="ghost"
                       onClick={() => navigate("/my-applications")}
-                      className="justify-start text-left w-full"
+                      className={`justify-start w-full ${
+                        isActive("/my-applications")
+                          ? "font-semibold text-blue-600"
+                          : ""
+                      }`}
                     >
                       My Applications
+                    </Button>
+                    {/* Support / Help */}
+                    <Button
+                      variant="ghost"
+                      onClick={() => navigate("/support")}
+                      className={`justify-start w-full ${
+                        isActive("/support") ? "font-semibold text-blue-600" : ""
+                      }`}
+                    >
+                      Support / Help
                     </Button>
                   </>
                 )}
 
-                <Button
-                  variant="ghost"
-                  onClick={() => navigate("/support")}
-                  className="justify-start text-left w-full"
-                >
-                  Support / Help
-                </Button>
-
+                {/* Location */}
                 <div
                   className="flex items-center gap-2 rounded-md bg-gray-100 dark:bg-gray-800 px-3 py-2 cursor-pointer"
                   onClick={() => window.location.reload()}
                 >
                   <MapPin className="h-4 w-4 text-blue-500" />
-                  <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                    {userLocation}
-                  </span>
+                  <span className="text-sm">{userLocation}</span>
                 </div>
 
                 {user ? (
@@ -225,14 +249,14 @@ const Header = () => {
                     <Button
                       variant="ghost"
                       onClick={() => navigate("/my-profile")}
-                      className="justify-start text-left w-full"
+                      className="justify-start w-full"
                     >
                       Profile
                     </Button>
                     <Button
                       variant="ghost"
                       onClick={handleSignOut}
-                      className="justify-start text-left w-full"
+                      className="justify-start w-full"
                     >
                       <LogOut className="h-4 w-4 mr-2" /> Log Out
                     </Button>
@@ -241,7 +265,7 @@ const Header = () => {
                   <Button
                     variant="ghost"
                     onClick={() => navigate("/auth")}
-                    className="justify-start text-left w-full"
+                    className="justify-start w-full"
                   >
                     Sign In
                   </Button>
